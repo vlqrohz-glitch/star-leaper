@@ -142,6 +142,63 @@
       box-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
     }
 
+    .game-tabs-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: rgba(10, 14, 28, 0.85);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      border-radius: 8px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(0, 240, 255, 0.3) transparent;
+      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.6);
+      position: relative;
+      z-index: 5;
+    }
+
+    .game-tab-btn {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1.5px solid rgba(0, 240, 255, 0.3);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      color: #94a3b8;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    .game-tab-btn:hover {
+      background: rgba(0, 240, 255, 0.22);
+      border-color: #00f0ff;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .game-tab-btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 0 6px rgba(0, 240, 255, 0.3);
+    }
+
+    .game-tab-btn.active {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.3), rgba(59, 130, 246, 0.4));
+      border-color: #00f0ff;
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.7), inset 0 0 8px rgba(0, 240, 255, 0.3);
+      text-shadow: 0 0 8px rgba(0, 240, 255, 0.8);
+    }
+
     .stage-tag {
       font-family: 'Outfit', sans-serif;
       font-size: 11px;
@@ -549,7 +606,7 @@
       }
     }
 
-    /* Game Preload & Splash Overlay */
+    /* Game Preload & Splash Overlay with Tips */
     .loading-overlay {
       position: absolute;
       top: 0;
@@ -564,33 +621,143 @@
       z-index: 10;
       pointer-events: auto;
       border-radius: 8px;
+      padding: 16px;
+      box-sizing: border-box;
+      transition: opacity 0.35s ease;
     }
     .quantum-spinner {
-      width: 46px;
-      height: 46px;
-      border: 3.5px solid rgba(0, 240, 255, 0.15);
+      width: 36px;
+      height: 36px;
+      border: 3px solid rgba(0, 240, 255, 0.15);
       border-top-color: var(--accent-cyan);
       border-right-color: var(--accent-magenta);
       border-radius: 50%;
       animation: quantumSpin 0.75s linear infinite;
-      margin-bottom: 16px;
-      box-shadow: 0 0 25px rgba(0, 240, 255, 0.35);
+      margin-bottom: 8px;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.35);
     }
     @keyframes quantumSpin {
       to { transform: rotate(360deg); }
     }
     .loading-title {
       font-family: 'Press Start 2P', monospace;
-      font-size: 11px;
+      font-size: 10px;
       color: var(--accent-cyan);
       letter-spacing: 1.5px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       text-shadow: 0 0 10px rgba(0, 240, 255, 0.6);
+      text-align: center;
+    }
+    .loading-bar-wrap {
+      width: 280px;
+      height: 6px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .loading-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #00f0ff, #c084fc, #ffdd44);
+      transition: width 0.3s ease;
+      box-shadow: 0 0 10px #00f0ff;
     }
     .loading-subtitle {
-      font-size: 12px;
+      font-size: 9.5px;
       color: var(--text-muted);
       letter-spacing: 0.5px;
+      margin-bottom: 12px;
+      font-family: 'Press Start 2P', monospace;
+    }
+    .loading-tips-box {
+      width: 100%;
+      max-width: 680px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1.5px solid rgba(0, 240, 255, 0.45);
+      border-radius: 10px;
+      padding: 12px 16px;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.7);
+      margin-bottom: 12px;
+      backdrop-filter: blur(10px);
+    }
+    .loading-tips-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      color: var(--accent-gold);
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+      text-shadow: 0 0 8px rgba(255, 221, 68, 0.4);
+    }
+    .active-tip-text {
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #e2e8f0;
+      min-height: 38px;
+      margin-bottom: 10px;
+      background: rgba(2, 6, 23, 0.65);
+      border-radius: 6px;
+      padding: 8px 12px;
+      border-left: 3px solid var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      transition: opacity 0.25s ease;
+    }
+    .tip-kbd {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(0, 240, 255, 0.5);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7.5px;
+      color: var(--accent-cyan);
+      margin: 0 2px;
+    }
+    .tips-matrix {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .tip-mini-card {
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .tip-label {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px;
+      color: var(--accent-cyan);
+    }
+    .tip-desc {
+      font-size: 10px;
+      color: #94a3b8;
+      line-height: 1.3;
+    }
+    .start-adventure-btn {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border: 1.5px solid #00f0ff;
+      border-radius: 8px;
+      padding: 7px 24px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8.5px;
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+      transition: all 0.2s ease;
+    }
+    .start-adventure-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 25px rgba(0, 240, 255, 0.8);
+      background: linear-gradient(135deg, #0284c7, #1d4ed8);
     }
   </style>
 </head>
@@ -606,22 +773,66 @@
         <button id="touch-toggle-btn" class="header-btn" onclick="window.toggleTouchControls()">🎮 TOUCH</button>
         <button id="touch-size-btn" class="header-btn" onclick="window.cycleTouchButtonScale()" title="Cycle button size (75%, 100%, 125%, 150%)">🎛️ SIZE: 100%</button>
         <button id="mobile-guide-btn" class="header-btn" onclick="window.toggleMobileModal()">📱 MOBILE</button>
-        <button id="inventory-btn" class="header-btn" onclick="if (window.game && window.game.scene) { const gs = window.game.scene.getScene('GameScene'); if (gs && gs.toggleInventory) gs.toggleInventory(); }" style="border-color: #00f0ff; color: #00f0ff;">🎒 INV [I]</button>
-        <button id="scoreboard-btn" class="header-btn" onclick="if (window.game && window.game.scene) { const gs = window.game.scene.getScene('GameScene'); if (gs && gs.uiSystem) gs.uiSystem.showScoreboard(); }" style="border-color: #facc15; color: #facc15;">🏆 SCORES [B]</button>
-        <button id="cheats-btn" class="header-btn" onclick="if (window.game && window.game.scene) { const gs = window.game.scene.getScene('GameScene'); if (gs && gs.uiSystem) gs.uiSystem.showCheatTerminal(); }" title="Cheat Codes Terminal (C)" style="border-color: #c084fc; color: #c084fc;">★ CHEATS</button>
-        <button id="settings-btn" class="header-btn" onclick="if (window.game && window.game.scene) { const gs = window.game.scene.getScene('GameScene'); if (gs && gs.uiSystem) gs.uiSystem.showSettings(); }">⚙ SETTINGS</button>
         <button id="pause-btn" class="header-btn" onclick="if (window.game && window.game.scene) { const gs = window.game.scene.getScene('GameScene'); if (gs && gs.togglePause) gs.togglePause(); }">⏸ PAUSE [ESC]</button>
         <button id="fullscreen-btn" class="header-btn" onclick="window.toggleGameFullscreen()">⛶ FULLSCREEN</button>
         <span class="stage-tag">Major Expansion</span>
       </div>
     </div>
 
+    <!-- Interactive Navigation Tabs Bar (Direct Tab Switching when Not Fullscreen) -->
+    <nav class="game-tabs-bar" id="game-tabs-nav" aria-label="Game Navigation Tabs">
+      <button id="tab-mission" class="game-tab-btn active" data-tab="mission" onclick="window.openGameTab('mission')">🎮 MISSION</button>
+      <button id="sectors-btn" class="game-tab-btn" data-tab="sectors" onclick="window.openGameTab('sectors')">🚀 SECTORS [L]</button>
+      <button id="shop-btn" class="game-tab-btn" data-tab="shop" onclick="window.openGameTab('shop')">🛍️ SHOP [4]</button>
+      <button id="inventory-btn" class="game-tab-btn" data-tab="inventory" onclick="window.openGameTab('inventory')">🎒 INV [I]</button>
+      <button id="heroes-btn" class="game-tab-btn" data-tab="heroes" onclick="window.openGameTab('heroes')">👤 HEROES [2]</button>
+      <button id="sheet-btn" class="game-tab-btn" data-tab="sheet" onclick="window.openGameTab('sheet')">📊 STATS [3]</button>
+      <button id="scoreboard-btn" class="game-tab-btn" data-tab="scores" onclick="window.openGameTab('scores')">🏆 SCORES [B]</button>
+      <button id="cheats-btn" class="game-tab-btn" data-tab="cheats" onclick="window.openGameTab('cheats')">★ CHEATS [C]</button>
+      <button id="settings-btn" class="game-tab-btn" data-tab="settings" onclick="window.openGameTab('settings')">⚙ SETTINGS</button>
+    </nav>
+
     <div id="game-container">
-      <!-- Loading Indicator / Splash -->
-      <div id="game-loading-indicator" class="loading-overlay" onclick="if (document.querySelector('#game-container canvas') || (window.game && window.game.isBooted)) { this.style.opacity = '0'; this.style.pointerEvents = 'none'; setTimeout(() => this.remove(), 250); }">
+      <!-- Loading Indicator / Splash with Survival Protocols & Pro Tips -->
+      <div id="game-loading-indicator" class="loading-overlay">
         <div class="quantum-spinner"></div>
         <div class="loading-title">INITIALIZING QUANTUM CORE</div>
-        <div class="loading-subtitle">Calibrating Orion Odyssey...</div>
+        <div class="loading-bar-wrap">
+          <div id="loading-progress-fill" class="loading-bar-fill" style="width: 100%;"></div>
+        </div>
+        <div id="loading-status-text" class="loading-subtitle">Calibrating Sector Gateways & Boss Arenas... 100%</div>
+        
+        <!-- Survival Protocols & Pro Tips Card -->
+        <div class="loading-tips-box">
+          <div class="loading-tips-header">
+            <span>💡</span> SURVIVAL PROTOCOLS & PRO TIPS (HOW TO PLAY)
+          </div>
+          <div id="active-tip-display" class="active-tip-text">
+            🔫 <strong style="color: #ffdd44; margin-right: 4px;">Weapons & Combat:</strong> Press <span class="tip-kbd">Q</span> to switch guns, and press <span class="tip-kbd">E</span> or <span class="tip-kbd">F</span> to fire straight horizontal laser rounds!
+          </div>
+          <div class="tips-matrix">
+            <div class="tip-mini-card">
+              <span class="tip-label">🦘 DOUBLE JUMP</span>
+              <span class="tip-desc">Press Space/W twice in air for rocket thruster jump</span>
+            </div>
+            <div class="tip-mini-card">
+              <span class="tip-label">👾 ENEMY STOMP</span>
+              <span class="tip-desc">Fall on drones from above to crush them and bounce safely</span>
+            </div>
+            <div class="tip-mini-card">
+              <span class="tip-label">⚔️ FINAL BOSS</span>
+              <span class="tip-desc">Stage 10 Boss has 3000 HP! Weapon hits deal 50-200 damage</span>
+            </div>
+            <div class="tip-mini-card">
+              <span class="tip-label">🚀 LEVEL ACCESS</span>
+              <span class="tip-desc">Press [L] anytime to access all 6 sectors & 10 stages freely</span>
+            </div>
+          </div>
+        </div>
+
+        <button id="start-adventure-btn" class="start-adventure-btn" onclick="window.dismissLoadingScreen()">
+          🚀 START ADVENTURE ▶
+        </button>
       </div>
 
       <!-- On-Screen Virtual Touch Gamepad for Mobile & Touchscreens -->
@@ -770,6 +981,148 @@
     // Apply saved scale on startup
     window.setTouchButtonScale(currentTouchScale);
 
+    // --- Interactive Game Tabs Navigation Controller ---
+    window.openGameTab = function(tabId) {
+      if (typeof window.dismissLoadingScreen === 'function') {
+        window.dismissLoadingScreen();
+      }
+
+      // Update active highlight on navigation tabs bar
+      document.querySelectorAll('.game-tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
+      });
+
+      if (!window.game || !window.game.scene) return;
+      const sm = window.game.scene;
+      let charId = 'NOVA';
+      const gs = sm.getScene ? sm.getScene('GameScene') : (sm.keys && sm.keys.GameScene);
+      if (gs && gs.characterId) charId = gs.characterId;
+
+      switch (tabId) {
+        case 'mission':
+        case 'game':
+          if (sm.isActive('GameScene')) {
+            if (gs && gs.uiSystem) {
+              if (typeof gs.uiSystem.isPaused === 'function' && gs.uiSystem.isPaused()) gs.togglePause();
+              if (typeof gs.uiSystem.isInventoryActive === 'function' && gs.uiSystem.isInventoryActive()) gs.toggleInventory();
+              if (typeof gs.uiSystem.isLevelCompleteActive === 'function' && gs.uiSystem.isLevelCompleteActive()) {
+                gs.handleStartInput();
+              }
+            }
+          } else {
+            sm.getScenes(true).forEach(s => sm.stop(s.scene.key));
+            sm.start('GameScene', { characterId: charId, skipTitle: true });
+          }
+          break;
+
+        case 'sectors':
+          if (sm.isActive('LevelSelectScene')) {
+            sm.stop('LevelSelectScene');
+            sm.start('GameScene', { characterId: charId, skipTitle: true });
+          } else {
+            if (gs && gs.uiSystem && typeof gs.uiSystem.hideLevelComplete === 'function') {
+              gs.uiSystem.hideLevelComplete();
+            }
+            sm.getScenes(true).forEach(s => sm.stop(s.scene.key));
+            sm.start('LevelSelectScene', { characterId: charId });
+          }
+          break;
+
+        case 'shop':
+          if (sm.isActive('ShopScene')) {
+            sm.stop('ShopScene');
+            sm.start('GameScene', { characterId: charId, skipTitle: true });
+          } else {
+            sm.getScenes(true).forEach(s => sm.stop(s.scene.key));
+            sm.start('ShopScene', { characterId: charId });
+          }
+          break;
+
+        case 'inventory':
+          if (sm.isActive('GameScene')) {
+            if (gs && gs.toggleInventory) gs.toggleInventory();
+          } else {
+            sm.getScenes(true).forEach(s => sm.stop(s.scene.key));
+            sm.start('ShopScene', { characterId: charId, category: 'INVENTORY' });
+          }
+          break;
+
+        case 'heroes':
+          if (sm.isActive('CharacterSelectScene')) {
+            sm.stop('CharacterSelectScene');
+            sm.start('GameScene', { characterId: charId, skipTitle: true });
+          } else {
+            sm.getScenes(true).forEach(s => sm.stop(s.scene.key));
+            sm.start('CharacterSelectScene', { characterId: charId });
+          }
+          break;
+
+        case 'sheet':
+        case 'stats':
+          if (sm.isActive('CharacterSheetScene')) {
+            sm.stop('CharacterSheetScene');
+            sm.start('GameScene', { characterId: charId, skipTitle: true });
+          } else {
+            sm.getScenes(true).forEach(s => sm.stop(s.scene.key));
+            sm.start('CharacterSheetScene', { characterId: charId });
+          }
+          break;
+
+        case 'scores':
+          if (sm.isActive('GameScene') && gs && gs.uiSystem) {
+            gs.uiSystem.showScoreboard();
+          } else {
+            sm.getScenes(true).forEach(s => sm.stop(s.scene.key));
+            sm.start('GameScene', { characterId: charId, skipTitle: true });
+            setTimeout(() => {
+              const curGs = sm.getScene('GameScene');
+              if (curGs && curGs.uiSystem) curGs.uiSystem.showScoreboard();
+            }, 120);
+          }
+          break;
+
+        case 'cheats':
+          if (sm.isActive('GameScene') && gs && gs.uiSystem) {
+            gs.uiSystem.showCheatTerminal();
+          } else {
+            sm.getScenes(true).forEach(s => sm.stop(s.scene.key));
+            sm.start('GameScene', { characterId: charId, skipTitle: true });
+            setTimeout(() => {
+              const curGs = sm.getScene('GameScene');
+              if (curGs && curGs.uiSystem) curGs.uiSystem.showCheatTerminal();
+            }, 120);
+          }
+          break;
+
+        case 'settings':
+          if (sm.isActive('GameScene') && gs && gs.uiSystem) {
+            gs.uiSystem.showSettings();
+          } else {
+            sm.getScenes(true).forEach(s => sm.stop(s.scene.key));
+            sm.start('GameScene', { characterId: charId, skipTitle: true });
+            setTimeout(() => {
+              const curGs = sm.getScene('GameScene');
+              if (curGs && curGs.uiSystem) curGs.uiSystem.showSettings();
+            }, 120);
+          }
+          break;
+      }
+    };
+
+    window.syncActiveTabWithScene = function(sceneKey) {
+      const mapping = {
+        'GameScene': 'mission',
+        'LevelSelectScene': 'sectors',
+        'ShopScene': 'shop',
+        'CharacterSelectScene': 'heroes',
+        'CharacterSheetScene': 'sheet'
+      };
+      const activeTabId = mapping[sceneKey] || 'mission';
+      document.querySelectorAll('.game-tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === activeTabId);
+      });
+    };
+
     // --- Fullscreen Engine ---
     window.toggleGameFullscreen = function() {
       const container = document.getElementById('game-container');
@@ -893,6 +1246,12 @@
           window.__STARLEAPER_TOUCH__.attackJustPressed = true;
         }
         const gs = window.game && window.game.scene && (window.game.scene.getScene ? window.game.scene.getScene('GameScene') : (window.game.scene.keys && window.game.scene.keys.GameScene));
+        if (gs && gs.handleStartInput) {
+          if ((gs.uiSystem && (gs.uiSystem.isTitleActive() || gs.uiSystem.isLevelCompleteActive())) || gs.isGameOver) {
+            gs.handleStartInput();
+            return;
+          }
+        }
         if (gs && typeof gs.handlePlayerAttack === 'function') {
           gs.handlePlayerAttack();
         }
@@ -955,9 +1314,65 @@
           setTimeout(() => { copyBtn.textContent = '📋 COPY LOCAL'; }, 2000);
         }
       }).catch(() => {
-        alert('URL: ' + urlDisplay.textContent);
+        window.prompt ? window.prompt('Copy local URL:', urlDisplay.textContent) : alert('URL: ' + urlDisplay.textContent);
       });
     };
+  </script>
+  <script>
+    // --- Dynamic Loading Pro Tips Rotator ---
+    (function() {
+      var GAME_PRO_TIPS = [
+        '🔫 <strong style="color: #ffdd44;">Weapons & Combat:</strong> Press <span class="tip-kbd">Q</span> to switch guns, and press <span class="tip-kbd">E</span> or <span class="tip-kbd">F</span> to fire straight horizontal laser rounds!',
+        '🦘 <strong style="color: #00f0ff;">Double Jump:</strong> Press <span class="tip-kbd">SPACE</span> or <span class="tip-kbd">W</span> a second time in mid-air to ignite your jetpack and clear wide chasms!',
+        '👾 <strong style="color: #34d399;">Enemy Stomp:</strong> Fall directly on top of enemies from above to crush them and bounce higher safely!',
+        '⚔️ <strong style="color: #f87171;">Final Boss (3000 HP):</strong> Stage 10 features the Final Boss with 3000 Health! Weapon hits deal 50-200 damage. Evade volleys and strike his core!',
+        '🚀 <strong style="color: #c084fc;">Select Any Level:</strong> Press <span class="tip-kbd">L</span> or click SECTORS anytime to access all 6 sectors & 10 stages freely!',
+        '🛡️ <strong style="color: #38bdf8;">Aegis Forcefield:</strong> Collect glowing cyan Aegis Cores to activate a kinetic barrier that completely absorbs incoming attacks!',
+        '🎒 <strong style="color: #fb923c;">Arsenal Hotkeys:</strong> Use number keys <span class="tip-kbd">1-9</span> to instantly equip any unlocked gun, and press <span class="tip-kbd">I</span> for full inventory & companion pets!'
+      ];
+
+      var currentTipIdx = 0;
+      var tipTimer = setInterval(function() {
+        var display = document.getElementById('active-tip-display');
+        if (display) {
+          currentTipIdx = (currentTipIdx + 1) % GAME_PRO_TIPS.length;
+          display.style.opacity = '0';
+          setTimeout(function() {
+            display.innerHTML = GAME_PRO_TIPS[currentTipIdx];
+            display.style.opacity = '1';
+          }, 200);
+        } else {
+          clearInterval(tipTimer);
+        }
+      }, 2600);
+
+      window.dismissLoadingScreen = function() {
+        clearInterval(tipTimer);
+        var loader = document.getElementById('game-loading-indicator');
+        if (loader) {
+          loader.style.transition = 'opacity 0.35s ease';
+          loader.style.opacity = '0';
+          loader.style.pointerEvents = 'none';
+          setTimeout(function() { if (loader && loader.parentNode) loader.remove(); }, 360);
+        }
+      };
+
+      // Auto-dismiss loading screen after player has had time to read the tips (approx 3.2s)
+      setTimeout(function() {
+        var canvas = document.querySelector('#game-container canvas');
+        if (canvas || (window.game && window.game.isBooted)) {
+          window.dismissLoadingScreen();
+        }
+      }, 3200);
+
+      // Keyboard space/enter dismisses tips overlay
+      window.addEventListener('keydown', function(e) {
+        var loader = document.getElementById('game-loading-indicator');
+        if (loader && (e.code === 'Space' || e.code === 'Enter')) {
+          window.dismissLoadingScreen();
+        }
+      });
+    })();
   </script>
 
   <!-- Phaser Engine Library (Cloudflare Global CDN with dynamic local fallback) -->
@@ -998,20 +1413,6 @@
         }
       }
       bootApp();
-
-      // Universal Failsafe: ensure loader is dismissed once canvas is active or within 3 seconds
-      var loaderFailsafeInterval = setInterval(function() {
-        var loader = document.getElementById('game-loading-indicator');
-        var canvas = document.querySelector('#game-container canvas');
-        if (loader && (canvas || (window.game && window.game.isBooted))) {
-          loader.style.transition = 'opacity 0.3s ease';
-          loader.style.opacity = '0';
-          loader.style.pointerEvents = 'none';
-          setTimeout(function() { if (loader) loader.remove(); }, 350);
-          clearInterval(loaderFailsafeInterval);
-        }
-      }, 300);
-      setTimeout(function() { clearInterval(loaderFailsafeInterval); }, 8000);
     })();
   </script>
 </body>

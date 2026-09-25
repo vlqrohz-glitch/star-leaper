@@ -55,13 +55,18 @@ export class GameScene extends Phaser.Scene {
     this.levelIndex = (data && data.levelIndex) ? data.levelIndex : 1;
     this.subLevel = (data && data.subLevel) ? data.subLevel : 1;
     this.characterId = (data && data.characterId) ? data.characterId : 'NOVA';
+    this.skipTitle = (data && data.skipTitle) || (this.subLevel > 1) || (this.levelIndex > 1);
     this.levelData = getLevelData(this.levelIndex, this.subLevel) || LEVEL_1_DATA;
     this.nearbyWeaponPickup = null;
     this.boss = null;
+    this.isAdvancingLevel = false;
   }
 
   create() {
     this.isGameOver = false;
+    if (typeof window !== 'undefined' && window.syncActiveTabWithScene) {
+      window.syncActiveTabWithScene('GameScene');
+    }
 
     // 2. Configure Physics World Boundaries
     this.physics.world.setBounds(0, 0, this.levelData.width, this.levelData.deathZoneY + 60);
@@ -185,7 +190,7 @@ export class GameScene extends Phaser.Scene {
     });
 
     // 9b. Enemy Projectiles (Bullets & Dynamite)
-    this.enemyProjectiles = this.physics.add.group();
+    this.enemyProjectiles = this.physics.add.group({ allowGravity: false });
     this.physics.add.collider(this.enemyProjectiles, this.platforms, (proj) => {
       if (proj.isBullet) proj.explode(false);
     });
@@ -194,7 +199,7 @@ export class GameScene extends Phaser.Scene {
     });
 
     // 9c. Player Projectiles & Weapon Pickups
-    this.playerProjectiles = this.physics.add.group();
+    this.playerProjectiles = this.physics.add.group({ allowGravity: false });
     this.physics.add.collider(this.playerProjectiles, this.platforms, (proj) => {
       if (proj && typeof proj.explode === 'function') proj.explode(false);
     });
@@ -218,25 +223,34 @@ export class GameScene extends Phaser.Scene {
 
     // Title / Start Screen Keys (ENTER and SPACE)
     this.startKeyEnter = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ENTER);
-    this.startKeySpace = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+    this.startKeyEnter.removeAllListeners();
     this.startKeyEnter.on('down', () => this.handleStartInput());
+
+    this.startKeySpace = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+    this.startKeySpace.removeAllListeners();
     this.startKeySpace.on('down', () => this.handleStartInput());
 
     // 11. Full Level Restart Key ('R')
     this.restartKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.R);
+    this.restartKey.removeAllListeners();
     this.restartKey.on('down', () => this.restartLevel());
 
     // 12. Weapon Controls: 'Q' to Equip / Collect, 'E' to Fire / Attack (also supports 'F' secondary)
     this.equipKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.Q);
+    this.equipKey.removeAllListeners();
     this.equipKey.on('down', () => this.handleEquipKey());
 
     this.useKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.E);
+    this.useKey.removeAllListeners();
     this.useKey.on('down', () => this.handlePlayerAttack());
+
     this.attackKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.F);
+    this.attackKey.removeAllListeners();
     this.attackKey.on('down', () => this.handlePlayerAttack());
 
     // Scoreboard Shortcut Key ('B')
     this.scoreboardKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.B);
+    this.scoreboardKey.removeAllListeners();
     this.scoreboardKey.on('down', () => {
       if (this.uiSystem) {
         this.uiSystem.toggleScoreboard();
@@ -245,6 +259,7 @@ export class GameScene extends Phaser.Scene {
 
     // In-game Inventory Weapon Arsenal Key ('I')
     this.inventoryKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.I);
+    this.inventoryKey.removeAllListeners();
     this.inventoryKey.on('down', () => this.toggleInventory());
 
     // 1-9 Number Keybinds for Instant Inventory Weapon Selection
@@ -261,32 +276,48 @@ export class GameScene extends Phaser.Scene {
     ];
     slotKeyCodes.forEach((kCode, idx) => {
       const k = this.input.keyboard.addKey(kCode);
+      k.removeAllListeners();
       k.on('down', () => this.equipWeaponBySlot(idx + 1));
     });
 
     // 13. Pause Key ('ESC') - Also returns to Main Menu or dismisses open overlays
     this.pauseKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
+    this.pauseKey.removeAllListeners();
     this.pauseKey.on('down', () => {
       if (this.uiSystem && typeof this.uiSystem.isInventoryActive === 'function' && this.uiSystem.isInventoryActive()) {
         this.uiSystem.hideInventory();
         return;
       }
+      if (this.uiSystem && typeof this.uiSystem.isScoreboardActive === 'function' && this.uiSystem.isScoreboardActive()) {
+        this.uiSystem.hideScoreboard();
+        return;
+      }
       if (this.levelCompletionSystem && this.levelCompletionSystem.isLevelComplete()) {
+        if (this.uiSystem) {
+          this.uiSystem.hideLevelComplete();
+        }
         this.returnToTitleScreen();
         return;
       }
       this.togglePause();
     });
 
-    // 14. Level Select Shortcut Key ('L')
+    // 14. Level Select Shortcut Key ('L') - Instantly browse and access all sectors & stages
     this.levelSelectKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.L);
+    this.levelSelectKey.removeAllListeners();
     this.levelSelectKey.on('down', () => {
-      if (this.levelCompletionSystem && this.levelCompletionSystem.isLevelComplete()) {
-        this.scene.start('LevelSelectScene', { characterId: this.characterId });
+      if (this.uiSystem) {
+        this.uiSystem.hideLevelComplete();
       }
+      this.scene.start('LevelSelectScene', {
+        characterId: this.characterId,
+        levelIndex: this.levelIndex,
+        subLevel: this.subLevel
+      });
     });
 
-    // Universal Mobile Tap / Pointer Tap to resume audio or dismiss title / game over
+    // Universal Mobile Tap / Pointer Tap to resume audio or dismiss title / game over / level complete
+    this.input.removeAllListeners();
     this.input.on('pointerdown', () => {
       if (this.audioSystem) {
         this.audioSystem.resumeContext();
@@ -299,6 +330,27 @@ export class GameScene extends Phaser.Scene {
         this.handleStartInput();
         return;
       }
+      if (this.uiSystem && this.uiSystem.isLevelCompleteActive()) {
+        this.handleStartInput();
+        return;
+      }
+    });
+
+    // Clean up input listeners on scene shutdown to avoid accumulating duplicate listeners on restart
+    this.events.once('shutdown', () => {
+      this.input.removeAllListeners();
+      if (this.startKeyEnter) this.startKeyEnter.removeAllListeners();
+      if (this.startKeySpace) this.startKeySpace.removeAllListeners();
+      if (this.restartKey) this.restartKey.removeAllListeners();
+      if (this.equipKey) this.equipKey.removeAllListeners();
+      if (this.useKey) this.useKey.removeAllListeners();
+      if (this.attackKey) this.attackKey.removeAllListeners();
+      if (this.scoreboardKey) this.scoreboardKey.removeAllListeners();
+      if (this.inventoryKey) this.inventoryKey.removeAllListeners();
+      if (this.pauseKey) this.pauseKey.removeAllListeners();
+      if (this.levelSelectKey) this.levelSelectKey.removeAllListeners();
+      if (this.muteKey) this.muteKey.removeAllListeners();
+      if (this.cheatKey) this.cheatKey.removeAllListeners();
     });
 
     // 15. Camera Setup (Smooth horizontal follow with bounded viewport)
@@ -307,6 +359,13 @@ export class GameScene extends Phaser.Scene {
     // 16. Dedicated Presentation & UI System
     this.uiSystem = new UISystem(this);
     this.uiSystem.initialize();
+    if (this.skipTitle) {
+      this.uiSystem.skipTitleScreenDirectly();
+      if (this.audioSystem) {
+        this.audioSystem.stopMusic();
+        this.audioSystem.playMusic(MUSIC_STATES.GAMEPLAY_MUSIC);
+      }
+    }
 
     // 17. Dedicated Audio & Feedback Systems
     this.audioSystem = new AudioSystem(this);
@@ -316,12 +375,14 @@ export class GameScene extends Phaser.Scene {
 
     // Mute Toggle Key ('M')
     this.muteKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.M);
+    this.muteKey.removeAllListeners();
     this.muteKey.on('down', () => {
       this.audioSystem.toggleMute();
     });
 
     // Cheat Terminal Key ('C')
     this.cheatKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.C);
+    this.cheatKey.removeAllListeners();
     this.cheatKey.on('down', () => {
       if (this.uiSystem) {
         this.uiSystem.showCheatTerminal();
@@ -351,6 +412,11 @@ export class GameScene extends Phaser.Scene {
   }
 
   handleStartInput() {
+    // Prevent duplicate calls during active transition
+    if (this.isAdvancingLevel) {
+      return;
+    }
+
     // If Game Over, return to title screen
     if (this.isGameOver) {
       this.returnToTitleScreen();
@@ -359,17 +425,23 @@ export class GameScene extends Phaser.Scene {
 
     // If Level Complete, advance to next sublevel or next sector
     if (this.levelCompletionSystem && this.levelCompletionSystem.isLevelComplete()) {
+      this.isAdvancingLevel = true;
+      if (this.uiSystem) {
+        this.uiSystem.hideLevelComplete();
+      }
       if (this.subLevel < 10) {
         this.scene.restart({
           levelIndex: this.levelIndex,
           subLevel: this.subLevel + 1,
-          characterId: this.characterId
+          characterId: this.characterId,
+          skipTitle: true
         });
       } else if (this.levelIndex < 6) {
         this.scene.restart({
           levelIndex: this.levelIndex + 1,
           subLevel: 1,
-          characterId: this.characterId
+          characterId: this.characterId,
+          skipTitle: true
         });
       } else {
         // Grand victory loop: back to Level Select
@@ -551,6 +623,32 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  /**
+   * Ensures crystals that were placed beneath platforms are repositioned
+   * directly where the player is trying to go to (atop platforms / along jump path).
+   */
+  ensureCollectibleOnPlayerPath(item) {
+    if (!item) return;
+    const allPlatforms = [
+      ...(this.levelData.platforms || []),
+      ...(this.levelData.movingPlatforms || []),
+      ...(this.levelData.fallingPlatforms || [])
+    ];
+
+    for (const plat of allPlatforms) {
+      const halfW = (plat.width || 100) / 2;
+      const halfH = (plat.height || 20) / 2;
+      const platTop = plat.y - halfH;
+      // Check if collectible is beneath or inside this platform
+      if (item.x >= plat.x - halfW - 12 && item.x <= plat.x + halfW + 12) {
+        if (item.y >= platTop - 10) {
+          // Elevate to the top surface of the platform where the player runs and jumps
+          item.y = platTop - 30;
+        }
+      }
+    }
+  }
+
   createCollectibles() {
     this.collectibles = this.physics.add.group({
       allowGravity: false,
@@ -559,6 +657,7 @@ export class GameScene extends Phaser.Scene {
 
     if (this.levelData.collectibles) {
       for (const item of this.levelData.collectibles) {
+        this.ensureCollectibleOnPlayerPath(item);
         const collectible = new Collectible(this, item.x, item.y, item.type || 'star_crystal', item.value);
         this.collectibles.add(collectible);
       }
@@ -757,7 +856,9 @@ export class GameScene extends Phaser.Scene {
 
     if (isFalling && (playerBottom <= bossTop + 14)) {
       player.bounceAfterStomp(ENEMY_CONFIG.STOMP_BOUNCE_FORCE || -280);
-      boss.takeDamage(25);
+      const stompDmg = Phaser.Math.Between(100, 150); // Stomp inflicts 100-150 damage within 50-200 range
+      const dealt = boss.takeDamage(stompDmg);
+      this.spawnDamagePopup(boss.x, boss.y - 20, dealt || stompDmg, true);
       if (this.cameras && this.cameras.main) {
         this.cameras.main.shake(120, 0.008);
       }
@@ -773,9 +874,31 @@ export class GameScene extends Phaser.Scene {
 
   handleBulletBossHit(bullet, boss) {
     if (!bullet || !boss || boss.state === 'DEFEATED' || !bullet.active) return;
-    const dmg = bullet.damage || 10;
-    boss.takeDamage(dmg);
-    this.spawnDamagePopup(boss.x, boss.y - 20, dmg);
+    const rawDmg = bullet.damage || 15;
+    // Scale weapon bullet damage smoothly into the 50-200 range:
+    // Base weapons (10-15) -> 50-70 damage
+    // Mid weapons (28-35) -> 90-125 damage
+    // Heavy weapons (40-60) -> 140-185 damage
+    // Hyper Laser (50+) -> 175-200 damage
+    const scaledDmg = Phaser.Math.Clamp(
+      Math.round(45 + (rawDmg * 2.4) + Phaser.Math.Between(0, 15)),
+      50,
+      200
+    );
+    const actualDmg = boss.takeDamage(scaledDmg);
+    const popupDmg = actualDmg || scaledDmg;
+    const knockDir = bullet.dir || (bullet.x < boss.x ? 1 : -1);
+    this.spawnDamagePopup(boss.x, boss.y - 20, popupDmg, popupDmg >= 150);
+
+    // Physical flinch kick on Boss
+    boss.x += knockDir * 3;
+    if (this.cameras && this.cameras.main) {
+      this.cameras.main.shake(50, 0.003);
+    }
+    if (this.audioSystem) {
+      this.audioSystem.playSFX('ENEMY_HIT');
+    }
+
     if (bullet.explode) {
       bullet.explode(true);
     } else {
@@ -809,6 +932,11 @@ export class GameScene extends Phaser.Scene {
       this.levelCompletionSystem.isLevelComplete() ||
       this.player.lifeState !== LifeState.ALIVE
     ) {
+      return;
+    }
+
+    // Boss Level Security: The final boss must be killed before the goal beacon can be triggered
+    if (this.boss && this.boss.active && this.boss.state !== 'DEFEATED') {
       return;
     }
 
@@ -961,6 +1089,7 @@ export class GameScene extends Phaser.Scene {
     }
 
     if (this.uiSystem) {
+      this.uiSystem.hideLevelComplete();
       this.uiSystem.showTitleScreen();
       this.uiSystem.updateHUD();
     }
@@ -1075,6 +1204,10 @@ export class GameScene extends Phaser.Scene {
       if (this.feedbackSystem) {
         this.feedbackSystem.playerDoubleJump(data.x, data.y);
       }
+    });
+
+    this.events.on('BOSS_DEFEATED', () => {
+      this.activateBossGoal();
     });
 
     this.events.on('LEVEL_COMPLETE', (stats) => {
@@ -1276,10 +1409,11 @@ export class GameScene extends Phaser.Scene {
    */
   spawnPlayerBullet(x, y, dir, weaponType) {
     if (!this.playerProjectiles) {
-      this.playerProjectiles = this.physics.add.group();
+      this.playerProjectiles = this.physics.add.group({ allowGravity: false });
     }
     const bullet = new PlayerBullet(this, x, y, dir, weaponType);
     this.playerProjectiles.add(bullet);
+    bullet.initPhysics(dir);
     return bullet;
   }
 
@@ -1335,9 +1469,57 @@ export class GameScene extends Phaser.Scene {
   handleBulletEnemyHit(bullet, enemy) {
     if (!bullet || !bullet.active || !enemy || !enemy.active) return;
     const dmg = bullet.damage || 10;
+    const knockDir = bullet.dir || (bullet.x < enemy.x ? 1 : -1);
     bullet.explode(true);
 
     this.spawnDamagePopup(enemy.x, enemy.y - 12, dmg);
+
+    // Visceral enemy reaction: flinch knockback in bullet trajectory
+    enemy.x += knockDir * 8;
+    if (enemy.body && enemy.body.velocity) {
+      enemy.body.velocity.x += knockDir * 45;
+    }
+
+    // Flinch squash/stretch reaction
+    this.tweens.add({
+      targets: enemy,
+      scaleX: 0.82,
+      scaleY: 1.18,
+      duration: 50,
+      yoyo: true
+    });
+
+    // Enemy hit-reaction flash (bright white-hot impact tint)
+    if (typeof enemy.setTint === 'function') {
+      enemy.setTint(0xffffff);
+      this.time.delayedCall(70, () => {
+        if (enemy && enemy.active && typeof enemy.clearTint === 'function') {
+          enemy.clearTint();
+        }
+      });
+    }
+
+    // Directional hit sparks bursting from target
+    for (let s = 0; s < 4; s++) {
+      const spark = this.add.circle(bullet.x, bullet.y, 2.5, 0xffffff, 0.95);
+      spark.setDepth(24);
+      this.tweens.add({
+        targets: spark,
+        x: bullet.x + (knockDir * (12 + Math.random() * 12)),
+        y: bullet.y + (Math.random() * 18 - 9),
+        alpha: 0,
+        duration: 120,
+        onComplete: () => spark.destroy()
+      });
+    }
+
+    // Impact punch SFX & camera micro-kick
+    if (this.audioSystem) {
+      this.audioSystem.playSFX('ENEMY_HIT');
+    }
+    if (this.cameras && this.cameras.main) {
+      this.cameras.main.shake(45, 0.002);
+    }
 
     if (typeof enemy.takeDamage === 'function') {
       const remainingHp = enemy.takeDamage(dmg);

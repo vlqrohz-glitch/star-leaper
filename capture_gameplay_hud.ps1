@@ -83,7 +83,7 @@ try {
         $resp = Read-Until-Id $reqId
         $bytes = [System.Convert]::FromBase64String($resp.result.data)
         $localPath = Join-Path $root $filename
-        $artifactPath = Join-Path "C:\Users\muiz.hameed\.gemini\antigravity-ide\brain\044960da-198e-418f-bf61-f26214234334" $filename
+        $artifactPath = Join-Path "C:\Users\muiz.hameed\.gemini\antigravity-ide\brain\28eca43d-944b-4e3e-be4c-f0eeb6359563" $filename
         [System.IO.File]::WriteAllBytes($localPath, $bytes)
         [System.IO.File]::WriteAllBytes($artifactPath, $bytes)
         Write-Host "  [SAVED] $filename" -ForegroundColor Green

@@ -17,6 +17,9 @@ export class CharacterSelectScene extends Phaser.Scene {
   }
 
   create() {
+    if (typeof window !== 'undefined' && window.syncActiveTabWithScene) {
+      window.syncActiveTabWithScene('CharacterSelectScene');
+    }
     const w = this.cameras.main.width;
     const h = this.cameras.main.height;
 

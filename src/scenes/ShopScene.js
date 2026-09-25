@@ -34,6 +34,9 @@ export class ShopScene extends Phaser.Scene {
   }
 
   create() {
+    if (typeof window !== 'undefined' && window.syncActiveTabWithScene) {
+      window.syncActiveTabWithScene('ShopScene');
+    }
     const w = this.cameras.main.width;
     const h = this.cameras.main.height;
 
@@ -618,6 +621,18 @@ export class ShopScene extends Phaser.Scene {
 
   createItemPreview(item) {
     if (item.category === ShopCategory.OUTFITS) {
+      if (item.id === 'frontier_duster') {
+        const charKey = this.characterId ? this.characterId.toLowerCase() : 'nova';
+        const specificTex = `player_${charKey}_frontier_duster`;
+        const tex = this.textures.exists(specificTex) ? specificTex : (this.textures.exists('outfit_frontier_duster') ? 'outfit_frontier_duster' : 'player_sheriff');
+        return this.add.image(0, 0, tex).setScale(2.4);
+      }
+      if (item.id === 'desperado_poncho') {
+        const charKey = this.characterId ? this.characterId.toLowerCase() : 'nova';
+        const specificTex = `player_${charKey}_desperado_poncho`;
+        const tex = this.textures.exists(specificTex) ? specificTex : (this.textures.exists('outfit_desperado_poncho') ? 'outfit_desperado_poncho' : 'player_outlaw');
+        return this.add.image(0, 0, tex).setScale(2.4);
+      }
       const charKey = this.characterId.toLowerCase();
       let tex = `player_${charKey}`;
       if (item.id !== 'standard') {

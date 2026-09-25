@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Western Outfits Test</title>
+  <style>
+    body {
+      background: #060814;
+      color: #fff;
+      font-family: sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px;
+    }
+    .cards-row {
+      display: flex;
+      gap: 30px;
+      margin-top: 20px;
+    }
+    .card {
+      background: #0f172a;
+      border: 2px solid #334155;
+      border-radius: 8px;
+      width: 170px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .badge {
+      font-size: 10px;
+      font-weight: bold;
+      margin-bottom: 12px;
+      letter-spacing: 1px;
+    }
+    .card-title {
+      font-size: 12px;
+      font-weight: bold;
+      margin-top: 14px;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+    .card-desc {
+      font-size: 11px;
+      color: #94a3b8;
+      line-height: 1.4;
+      margin-bottom: 16px;
+    }
+    .buy-btn {
+      background: #78350f;
+      border: 1.5px solid #f59e0b;
+      color: #fde047;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 6px 14px;
+      border-radius: 4px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    canvas {
+      image-rendering: pixelated;
+    }
+  </style>
+</head>
+<body>
+  <h2>WESTERN OUTIFT REDESIGN PREVIEW</h2>
+  <div class="cards-row">
+    <!-- Sheriff Card -->
+    <div class="card" style="border-color: #eab308;">
+      <div class="badge" style="color: #eab308;">EXCLUSIVE</div>
+      <canvas id="sheriffCanvas" width="128" height="128"></canvas>
+      <div class="card-title">FRONTIER DUSTER</div>
+      <div class="card-desc">Rugged leather marshal coat with an authentic star badge and brass buckle.</div>
+      <div class="buy-btn">BUY: ★ 350</div>
+    </div>
+
+    <!-- Desperado Card -->
+    <div class="card" style="border-color: #ef4444;">
+      <div class="badge" style="color: #ef4444;">EXCLUSIVE</div>
+      <canvas id="desperadoCanvas" width="128" height="128"></canvas>
+      <div class="card-title">DESPERADO PONCHO</div>
+      <div class="card-desc">Woven desert nomad poncho paired with a dust bandana and dual holsters.</div>
+      <div class="buy-btn" style="background:#500724; border-color:#ef4444; color:#fca5a5;">BUY: ★ 350</div>
+    </div>
+  </div>
+
+  <script>
+    const S = 4; // 4x scale (32x32 -> 128x128)
+
+    function drawPixelRect(ctx, x, y, w, h, fill) {
+      ctx.fillStyle = fill;
+      ctx.fillRect(Math.floor(x * S), Math.floor(y * S), Math.ceil(w * S), Math.ceil(h * S));
+    }
+
+    function drawPixelCircle(ctx, cx, cy, r, fill) {
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.arc(cx * S, cy * S, r * S, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawPixelTriangle(ctx, x1, y1, x2, y2, x3, y3, fill) {
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.moveTo(x1 * S, y1 * S);
+      ctx.lineTo(x2 * S, y2 * S);
+      ctx.lineTo(x3 * S, y3 * S);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // 1. SHERIFF (FRONTIER DUSTER)
+    function drawSheriff(ctx) {
+      ctx.imageSmoothingEnabled = false;
+
+      // Long Leather Duster Coat Flaps (Back & Sides)
+      drawPixelRect(ctx, 6, 13, 20, 13, '#78350f'); // Main leather coat body
+      drawPixelRect(ctx, 4, 15, 4, 11, '#5c2406');  // Left duster sleeve & flare
+      drawPixelRect(ctx, 24, 15, 4, 11, '#5c2406'); // Right duster sleeve & flare
+
+      // Dark denim trousers under coat
+      drawPixelRect(ctx, 9, 23, 14, 4, '#1e3a8a');
+
+      // Heavy Cowboy Boots
+      drawPixelRect(ctx, 7, 26, 7, 6, '#3e1a06');
+      drawPixelRect(ctx, 18, 26, 7, 6, '#3e1a06');
+      // Pointed boot toes
+      drawPixelRect(ctx, 5, 30, 3, 2, '#291003');
+      drawPixelRect(ctx, 24, 30, 3, 2, '#291003');
+      // Silver spurs
+      drawPixelRect(ctx, 5, 28, 2, 2, '#e2e8f0');
+      drawPixelRect(ctx, 25, 28, 2, 2, '#e2e8f0');
+
+      // Marshal Vest (charcoal / dark slate)
+      drawPixelRect(ctx, 11, 13, 10, 10, '#1e293b');
+      // White shirt collar
+      drawPixelRect(ctx, 13, 12, 6, 2, '#f8fafc');
+      // Black string tie
+      drawPixelRect(ctx, 15, 13, 2, 4, '#09090b');
+      // Brass vest buttons
+      drawPixelRect(ctx, 15, 17, 2, 1.5, '#facc15');
+      drawPixelRect(ctx, 15, 20, 2, 1.5, '#facc15');
+
+      // Coat Lapels & Collar
+      drawPixelTriangle(ctx, 8, 13, 12, 13, 9, 18, '#92400e');
+      drawPixelTriangle(ctx, 24, 13, 20, 13, 23, 18, '#92400e');
+
+      // Head & Sun-Tanned Face
+      drawPixelCircle(ctx, 16, 9.5, 4.8, '#fed7aa');
+      // Lawman Eyes
+      drawPixelRect(ctx, 13, 8.5, 2, 1.5, '#1e293b');
+      drawPixelRect(ctx, 18, 8.5, 2, 1.5, '#1e293b');
+      // Classic Lawman Handlebar Moustache
+      drawPixelRect(ctx, 12, 11, 8, 2, '#451a03');
+      drawPixelRect(ctx, 11, 12, 2, 1.5, '#451a03');
+      drawPixelRect(ctx, 19, 12, 2, 1.5, '#451a03');
+
+      // Stetson Cowboy Hat
+      // Crown
+      drawPixelRect(ctx, 10, 2, 12, 5.5, '#92400e');
+      // Indentation crease at crown top
+      drawPixelRect(ctx, 14, 1.5, 4, 1.5, '#713f12');
+      // Hat band
+      drawPixelRect(ctx, 10, 6, 12, 1.5, '#18181b');
+      drawPixelRect(ctx, 15, 6, 2, 1.5, '#facc15'); // Gold band ring
+      // Wide Brim
+      drawPixelRect(ctx, 5, 7, 22, 2.5, '#854d0e');
+      // Turned-up brim edges
+      drawPixelRect(ctx, 4, 5.5, 2, 2, '#a16207');
+      drawPixelRect(ctx, 26, 5.5, 2, 2, '#a16207');
+      // Under-brim shadow
+      drawPixelRect(ctx, 7, 8.5, 18, 1, '#451a03');
+
+      // Shining Golden 6-Point Star Badge on chest
+      drawPixelRect(ctx, 10.5, 14.5, 4, 4, '#facc15');
+      drawPixelRect(ctx, 11.5, 13.5, 2, 1, '#fde047');
+      drawPixelRect(ctx, 11.5, 18.5, 2, 1, '#fde047');
+      drawPixelRect(ctx, 9.5, 15.5, 1, 2, '#fde047');
+      drawPixelRect(ctx, 14.5, 15.5, 1, 2, '#fde047');
+      drawPixelRect(ctx, 11.5, 15.5, 2, 2, '#ffffff'); // Center glint
+
+      // Gun Belt & Brass Buckle
+      drawPixelRect(ctx, 9, 21.5, 14, 2, '#451a03');
+      drawPixelRect(ctx, 14.5, 21, 3, 3, '#facc15');
+      // Right Hip Holster & Revolver Handle
+      drawPixelRect(ctx, 21, 21, 4, 5, '#5c2406');
+      drawPixelRect(ctx, 22, 19.5, 3, 2.5, '#facc15'); // Brass revolver grip
+    }
+
+    // 2. WESTERN GANGSTER DESPERADO (DESPERADO PONCHO)
+    function drawDesperado(ctx) {
+      ctx.imageSmoothingEnabled = false;
+
+      // Dark Outlaw Trousers
+      drawPixelRect(ctx, 9, 23, 14, 4, '#18181b');
+
+      // Heavy Scuffed Outlaw Boots
+      drawPixelRect(ctx, 7, 26, 7, 6, '#0f172a');
+      drawPixelRect(ctx, 18, 26, 7, 6, '#0f172a');
+      drawPixelRect(ctx, 5, 30, 3, 2, '#27272a');
+      drawPixelRect(ctx, 24, 30, 3, 2, '#27272a');
+      // Iron Outlaw Spurs
+      drawPixelRect(ctx, 5, 28, 2, 2, '#94a3b8');
+      drawPixelRect(ctx, 25, 28, 2, 2, '#94a3b8');
+
+      // Iconic Draped Serape / Poncho
+      // Base dark crimson fabric
+      drawPixelRect(ctx, 6, 13, 20, 10, '#831843');
+      drawPixelTriangle(ctx, 6, 21, 26, 21, 16, 26, '#701a75'); // Pointed drape
+
+      // Serape Horizontal Woven Pattern Stripes
+      drawPixelRect(ctx, 6, 14, 20, 1.5, '#dc2626'); // Blood crimson
+      drawPixelRect(ctx, 6, 16.5, 20, 1.5, '#f59e0b'); // Desert gold
+      drawPixelRect(ctx, 6, 19, 20, 1.5, '#18181b'); // Coal black
+      drawPixelRect(ctx, 6, 21.5, 20, 1, '#fef08a'); // Pale yellow trim
+
+      // Aztec Central Diamond Motif
+      drawPixelTriangle(ctx, 12, 17, 20, 17, 16, 14, '#fde047');
+      drawPixelTriangle(ctx, 12, 17, 20, 17, 16, 20, '#fde047');
+      drawPixelRect(ctx, 15, 16, 2, 2, '#dc2626');
+
+      // Poncho Fringe Tassels
+      drawPixelRect(ctx, 8, 23.5, 2, 2, '#fef3c7');
+      drawPixelRect(ctx, 12, 25, 2, 2, '#fef3c7');
+      drawPixelRect(ctx, 18, 25, 2, 2, '#fef3c7');
+      drawPixelRect(ctx, 22, 23.5, 2, 2, '#fef3c7');
+
+      // Crossed Bullet Bandolier (Ammo Belt)
+      drawPixelRect(ctx, 7, 12.5, 17, 2.5, '#451a03'); // Leather belt diagonal
+      // Brass cartridges
+      drawPixelRect(ctx, 8, 12.5, 2, 2.5, '#facc15');
+      drawPixelRect(ctx, 12, 14, 2, 2.5, '#facc15');
+      drawPixelRect(ctx, 16, 16, 2, 2.5, '#facc15');
+      drawPixelRect(ctx, 20, 18, 2, 2.5, '#facc15');
+
+      // Head & Eyes
+      drawPixelCircle(ctx, 16, 9.5, 4.8, '#d4a373');
+      // Shadow brow
+      drawPixelRect(ctx, 11, 7.5, 10, 2, '#18181b');
+      // Narrow Desperado Piercing Eyes
+      drawPixelRect(ctx, 12.5, 8.5, 2.5, 1.5, '#facc15');
+      drawPixelRect(ctx, 17, 8.5, 2.5, 1.5, '#facc15');
+      drawPixelRect(ctx, 13.5, 8.5, 1.5, 1.5, '#000000');
+      drawPixelRect(ctx, 18, 8.5, 1.5, 1.5, '#000000');
+
+      // Crimson Outlaw Bandit Bandana covering nose and mouth
+      drawPixelRect(ctx, 10, 10, 12, 3.5, '#dc2626');
+      drawPixelTriangle(ctx, 10, 12, 22, 12, 16, 17, '#b91c1c'); // Hanging triangle
+      // Bandana pattern knots / accents
+      drawPixelRect(ctx, 13, 11.5, 1.5, 1, '#fecaca');
+      drawPixelRect(ctx, 18, 11.5, 1.5, 1, '#fecaca');
+      drawPixelRect(ctx, 15, 13.5, 2, 1, '#fecaca');
+
+      // Wide-Brimmed Black Gambler Outlaw Hat
+      // Crown
+      drawPixelRect(ctx, 10, 2.5, 12, 5, '#18181b');
+      drawPixelRect(ctx, 11, 2, 10, 1, '#27272a');
+      // Blood-Red Hat Band
+      drawPixelRect(ctx, 10, 6, 12, 1.5, '#ef4444');
+      drawPixelRect(ctx, 15, 6, 2, 1.5, '#ffffff'); // Silver skull emblem
+      // Wide Flat Brim
+      drawPixelRect(ctx, 4, 7, 24, 2.5, '#09090b');
+      drawPixelRect(ctx, 4, 7, 24, 0.8, '#27272a'); // Brim edge highlight
+      drawPixelRect(ctx, 6, 8.5, 20, 1, '#000000'); // Shadow
+
+      // Dual Quickdraw Holsters & Revolvers
+      // Left Holster
+      drawPixelRect(ctx, 4.5, 20, 3.5, 5, '#292524');
+      drawPixelRect(ctx, 4, 18.5, 3, 2, '#f8fafc'); // Pearl grip
+      // Right Holster
+      drawPixelRect(ctx, 24, 20, 3.5, 5, '#292524');
+      drawPixelRect(ctx, 25, 18.5, 3, 2, '#f8fafc'); // Pearl grip
+    }
+
+    drawSheriff(document.getElementById('sheriffCanvas').getContext('2d'));
+    drawDesperado(document.getElementById('desperadoCanvas').getContext('2d'));
+  </script>
+</body>
+</html>

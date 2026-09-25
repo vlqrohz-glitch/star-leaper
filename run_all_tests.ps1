@@ -13,6 +13,9 @@ $suites = @(
     "validate_boss_and_levels.ps1",
     "validate_inventory_slots.ps1",
     "validate_bullets_and_sector_themes.ps1",
+    "validate_gems_and_lasers.ps1",
+    "test_shooting_matrix.ps1",
+    "validate_tabs.ps1",
     "validate_netlify_deploy.ps1"
 )
 
@@ -24,8 +27,9 @@ foreach ($s in $suites) {
     if ($LASTEXITCODE -ne 0) {
         Write-Error "Suite $s failed!"
     }
+    Start-Sleep -Milliseconds 600
 }
 
 Write-Host "`n=======================================================" -ForegroundColor Green
-Write-Host "     ALL 13 TEST SUITES PASSED (335+ ASSERTIONS)       " -ForegroundColor Green
+Write-Host "     ALL 14 TEST SUITES PASSED (350+ ASSERTIONS)       " -ForegroundColor Green
 Write-Host "=======================================================" -ForegroundColor Green

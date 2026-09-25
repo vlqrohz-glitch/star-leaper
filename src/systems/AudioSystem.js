@@ -188,12 +188,105 @@ export class AudioSystem {
           this.synthesizeFrequencySweep(140, 75, 0.18, 'sawtooth');
           break;
 
+        case 'PLAYER_FIRE':
+        case AUDIO_KEYS.PLAYER_FIRE:
+          // Explosive gunpowder blast & high-velocity gunfire crack
+          this.synthesizeGunshot();
+          this.synthesizeFrequencySweep(960, 240, 0.08, 'sawtooth');
+          break;
+
+        case 'ENEMY_HIT':
+        case AUDIO_KEYS.ENEMY_HIT:
+          // Heavy physical bullet flesh/armor impact punch
+          this.synthesizeBulletImpact();
+          this.synthesizeFrequencySweep(320, 110, 0.06, 'triangle');
+          break;
+
         default:
           break;
       }
     } catch (e) {
       // Gracefully prevent unhandled audio errors
     }
+  }
+
+  /**
+   * Synthesizes an authentic, thunderous gunpowder explosion and chamber kick
+   */
+  synthesizeGunshot() {
+    if (!this.ctx || !this.sfxGain) return;
+    const now = this.ctx.currentTime;
+
+    // 1. Explosive Gunpowder Noise Detonation (Loud Gunshot CRACK)
+    try {
+      const bufferSize = Math.floor(this.ctx.sampleRate * 0.14);
+      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.022));
+      }
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1400, now);
+      filter.Q.setValueAtTime(1.1, now);
+
+      const noiseGain = this.ctx.createGain();
+      noiseGain.gain.setValueAtTime(1.1, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+
+      noise.connect(filter);
+      filter.connect(noiseGain);
+      noiseGain.connect(this.sfxGain);
+      noise.start(now);
+      noise.stop(now + 0.14);
+    } catch (e) {}
+
+    // 2. Heavy Gun Chamber Sub-Kick (Low-end 160Hz -> 38Hz punch)
+    try {
+      const osc = this.ctx.createOscillator();
+      const oscGain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(180, now);
+      osc.frequency.exponentialRampToValueAtTime(38, now + 0.11);
+      oscGain.gain.setValueAtTime(0.95, now);
+      oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      osc.connect(oscGain);
+      oscGain.connect(this.sfxGain);
+      osc.start(now);
+      osc.stop(now + 0.12);
+    } catch (e) {}
+  }
+
+  /**
+   * Synthesizes heavy physical impact thud when bullet strikes target
+   */
+  synthesizeBulletImpact() {
+    if (!this.ctx || !this.sfxGain) return;
+    const now = this.ctx.currentTime;
+    try {
+      const bufferSize = Math.floor(this.ctx.sampleRate * 0.08);
+      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.015));
+      }
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(550, now);
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(0.85, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.sfxGain);
+      noise.start(now);
+      noise.stop(now + 0.08);
+    } catch (e) {}
   }
 
   /**

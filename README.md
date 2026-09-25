@@ -133,6 +133,13 @@ Restart Cleanly via [R] Key (Instant Fresh Run & Audio Reset)
   - *Star-Kitten*: Mischievous stardust kitten with pink luminescent ears and playful harmonic bobbing.
 - **Storage Persistence**: State seamlessly persists in `sessionStorage` with graceful fallback across scene reloads.
 
+### 12. Weapons, Ballistics & Shooting Controls
+- **Shooting Controls**: Primary Fire: **[E]** key (or secondary **[F]** key / virtual touch button). Equip / Cycle: **[Q]** key. Direct Weapon Select: **[1 - 9]** keys. Arsenal Inventory: **[I]** key.
+- **Horizontal Projectile Physics**: All firearm projectiles maintain strictly horizontal trajectories (`velocityY = 0`, `allowGravity = false`) at speeds from 680 to 940 px/s.
+- **Player Facing & Symmetrical Muzzle Offset**: Projectile direction is dictated by a single source of truth (`player.facing === 'left' ? -1 : 1`), spawning cleanly from `MUZZLE_OFFSET_X = 18` and `MUZZLE_OFFSET_Y = -2`.
+- **Stationary & Airborne Firing**: Shooting while stationary preserves the player's last facing direction. Jumping and falling do not deflect the horizontal bullet trajectory.
+- **Technical Documentation**: See [`docs/WEAPONS_AND_PROJECTILES.md`](file:///c:/Users/muiz.hameed/.gemini/antigravity-ide/scratch/star-leaper/docs/WEAPONS_AND_PROJECTILES.md).
+
 ---
 
 ## How to Run the Project

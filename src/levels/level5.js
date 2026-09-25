@@ -4,11 +4,11 @@
  */
 export const LEVEL_5_DATA = {
   id: 'level_5',
-  name: 'Zenith Ruins - Sector Omega',
+  name: 'Zenith Ruins • Ancient Greece (Parthenon)',
   theme: {
     key: 'ruins',
-    name: 'Cosmic Ruins',
-    skyColor: 0x090d1a
+    name: 'Ancient Greece',
+    skyColor: 0x0284c7
   },
   width: 2500,
   height: 450,
@@ -26,24 +26,24 @@ export const LEVEL_5_DATA = {
   },
 
   platforms: [
-    // Section 1: Sunken Temple Terrace
-    { x: 200, y: 434, width: 400, height: 32, type: 'ground_ruins' },
+    // Section 1: Greek Marble Colonnade Terrace
+    { x: 200, y: 434, width: 400, height: 32, type: 'ground_ruins_greek' },
 
-    // Section 2: Ascending Monolith Pillars
-    { x: 500, y: 350, width: 100, height: 20, type: 'platform_ruins' },
-    { x: 750, y: 280, width: 110, height: 20, type: 'platform_ruins' },
+    // Section 2: Ascending Olympian Marble Pillars
+    { x: 500, y: 350, width: 100, height: 20, type: 'platform_ruins_greek' },
+    { x: 750, y: 280, width: 110, height: 20, type: 'platform_ruins_greek' },
 
-    // Section 3: High Sanctuary Colonnade
-    { x: 1050, y: 220, width: 140, height: 20, type: 'platform_ruins' },
-    { x: 1350, y: 220, width: 140, height: 20, type: 'platform_ruins' },
+    // Section 3: High Athena Sanctuary Colonnade
+    { x: 1050, y: 220, width: 140, height: 20, type: 'platform_ruins_greek' },
+    { x: 1350, y: 220, width: 140, height: 20, type: 'platform_ruins_greek' },
 
-    // Section 4: Floating Obelisk Array
-    { x: 1650, y: 300, width: 100, height: 20, type: 'platform_ruins' },
-    { x: 1900, y: 240, width: 110, height: 20, type: 'platform_ruins' },
+    // Section 4: Floating Olympian Perch
+    { x: 1650, y: 300, width: 100, height: 20, type: 'platform_ruins_greek' },
+    { x: 1900, y: 240, width: 110, height: 20, type: 'platform_ruins_greek' },
 
-    // Section 5: The Grand Spire Gateway
-    { x: 2180, y: 340, width: 120, height: 20, type: 'platform_ruins' },
-    { x: 2380, y: 300, width: 180, height: 20, type: 'platform_ruins' }
+    // Section 5: The Grand Parthenon Spire Gateway
+    { x: 2180, y: 340, width: 120, height: 20, type: 'platform_ruins_greek' },
+    { x: 2380, y: 300, width: 180, height: 20, type: 'platform_ruins_greek' }
   ],
 
   // Energy Gates (Core Sector 5 Mechanic: timed laser barriers)
@@ -96,8 +96,10 @@ export const LEVEL_5_DATA = {
   ],
 
   decorations: [
-    { x: 340, y: 418, texture: 'poi_ruins_vault', label: '[POI] ARCH-ARCHIVIST SOLON • CELESTIAL VAULT', labelColor: '#fde047' },
-    { x: 1450, y: 230, texture: 'poi_ruins_shrine', label: '[POI] AETHELGARD • TITAN SHRINE', labelColor: '#38bdf8' },
-    { x: 140, y: 402, texture: 'holo_sign' }
+    { x: 300, y: 418, texture: 'poi_greek_parthenon', label: '[POI] ARCHON LEONIDAS • PARTHENON CITADEL', labelColor: '#facc15', depth: 8 },
+    { x: 140, y: 418, texture: 'scenery_greek_column', depth: 7 },
+    { x: 420, y: 418, texture: 'scenery_viking_shield', depth: 9 },
+    { x: 1400, y: 200, texture: 'scenery_greek_column', depth: 7 },
+    { x: 2000, y: 220, texture: 'scenery_greek_column', depth: 7 }
   ]
 };

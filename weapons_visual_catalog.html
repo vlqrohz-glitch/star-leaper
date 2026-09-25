@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Star-Leaper: Orion Odyssey — Weapon Arsenal</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at center, #111428 0%, #060814 100%);
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: #e2e8f0;
+      padding: 30px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 1200px;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-family: 'Courier New', monospace;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #00f0ff;
+      text-shadow: 0 0 16px rgba(0, 240, 255, 0.6);
+    }
+    .badge {
+      background: rgba(0, 240, 255, 0.12);
+      border: 1px solid #00f0ff;
+      color: #00f0ff;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .subtitle {
+      color: #94a3b8;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      width: 100%;
+      max-width: 1160px;
+    }
+    .weapon-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+    .weapon-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .slot-pill {
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+    .type-pill {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+    }
+    .weapon-name {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      letter-spacing: 0.5px;
+    }
+    .viewport {
+      background: rgba(6, 10, 24, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 16px;
+      margin-bottom: 14px;
+    }
+    .sprite-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .sprite-label {
+      font-size: 9px;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    canvas {
+      image-rendering: pixelated;
+    }
+    .beam-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .stats-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .stat-val {
+      font-weight: 800;
+    }
+    .desc {
+      font-size: 12px;
+      color: #94a3b8;
+      line-height: 1.4;
+      flex-grow: 1;
+    }
+    .special {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 11px;
+      color: #38bdf8;
+      font-weight: 600;
+    }
+
+    /* Theme colors */
+    .c-gold { color: #facc15; }
+    .c-cyan { color: #00f0ff; }
+    .c-violet { color: #c084fc; }
+    .c-crimson { color: #ef4444; }
+    .c-amber { color: #f59e0b; }
+    .c-sky { color: #38bdf8; }
+    .c-purple { color: #a855f7; }
+    .c-emerald { color: #10b981; }
+    .c-pink { color: #ec4899; }
+
+    .border-gold { border-color: rgba(250, 204, 21, 0.4); }
+    .border-gold::before { background: #facc15; box-shadow: 0 0 10px #facc15; }
+    .border-cyan { border-color: rgba(0, 240, 255, 0.4); }
+    .border-cyan::before { background: #00f0ff; box-shadow: 0 0 10px #00f0ff; }
+    .border-violet { border-color: rgba(192, 132, 252, 0.4); }
+    .border-violet::before { background: #c084fc; box-shadow: 0 0 10px #c084fc; }
+    .border-crimson { border-color: rgba(239, 68, 68, 0.4); }
+    .border-crimson::before { background: #ef4444; box-shadow: 0 0 10px #ef4444; }
+    .border-amber { border-color: rgba(245, 158, 11, 0.4); }
+    .border-amber::before { background: #f59e0b; box-shadow: 0 0 10px #f59e0b; }
+    .border-sky { border-color: rgba(56, 189, 248, 0.4); }
+    .border-sky::before { background: #38bdf8; box-shadow: 0 0 10px #38bdf8; }
+    .border-purple { border-color: rgba(168, 85, 247, 0.4); }
+    .border-purple::before { background: #a855f7; box-shadow: 0 0 10px #a855f7; }
+    .border-emerald { border-color: rgba(16, 185, 129, 0.4); }
+    .border-emerald::before { background: #10b981; box-shadow: 0 0 10px #10b981; }
+    .border-pink { border-color: rgba(236, 72, 153, 0.4); }
+    .border-pink::before { background: #ec4899; box-shadow: 0 0 10px #ec4899; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="title-row">
+      <h1>STAR-LEAPER: ORION ODYSSEY</h1>
+      <span class="badge">ARMORY ARSENAL</span>
+    </div>
+    <p class="subtitle">Complete catalog of all 9 firearms with procedural sprites, ballistic lasers, and combat specs</p>
+  </div>
+
+  <div class="grid">
+
+    <!-- 1. Revolver -->
+    <div class="weapon-card border-gold">
+      <div class="card-top">
+        <span class="slot-pill" style="background:#facc15; color:#0f172a;">HOTKEY [1]</span>
+        <span class="type-pill">Ballistic</span>
+      </div>
+      <h2 class="weapon-name c-gold">Six-Shooter</h2>
+      <div class="viewport">
+        <div class="sprite-box">
+          <canvas id="gun1" width="120" height="80"></canvas>
+          <span class="sprite-label">Firearm (5x)</span>
+        </div>
+        <div class="beam-box">
+          <canvas id="beam1" width="130" height="40"></canvas>
+          <span class="sprite-label">Gold Magnum Slug</span>
+        </div>
+      </div>
+      <div class="stats-row">
+        <span class="stat-pill">DMG <span class="stat-val c-gold">15 HP</span></span>
+        <span class="stat-pill">SPEED <span class="stat-val">750 px/s</span></span>
+        <span class="stat-pill">RATE <span class="stat-val">High</span></span>
+      </div>
+      <p class="desc">Heavy brass magnum revolver firing rapid single-action slugs with ejected brass casings and supersonic smoke.</p>
+      <div class="special">✦ Piercing precision with crisp rapid recoil</div>
+    </div>
+
+    <!-- 2. Plasma Blaster -->
+    <div class="weapon-card border-cyan">
+      <div class="card-top">
+        <span class="slot-pill" style="background:#00f0ff; color:#0f172a;">HOTKEY [2]</span>
+        <span class="type-pill">Energy</span>
+      </div>
+      <h2 class="weapon-name c-cyan">Plasma Blaster</h2>
+      <div class="viewport">
+        <div class="sprite-box">
+          <canvas id="gun2" width="120" height="80"></canvas>
+          <span class="sprite-label">Firearm (5x)</span>
+        </div>
+        <div class="beam-box">
+          <canvas id="beam2" width="130" height="40"></canvas>
+          <span class="sprite-label">Cyan Ion Bolt</span>
+        </div>
+      </div>
+      <div class="stats-row">
+        <span class="stat-pill">DMG <span class="stat-val c-cyan">12 HP</span></span>
+        <span class="stat-pill">SPEED <span class="stat-val">750 px/s</span></span>
+        <span class="stat-pill">RATE <span class="stat-val">Very High</span></span>
+      </div>
+      <p class="desc">High-speed dual ion energy sidearm designed for suppressing aerial drone swarms with minimal cooldown.</p>
+      <div class="special">✦ 180ms rapid-fire cooldown with pulsing glow wake</div>
+    </div>
+
+    <!-- 3. Photon Rifle -->
+    <div class="weapon-card border-violet">
+      <div class="card-top">
+        <span class="slot-pill" style="background:#c084fc; color:#0f172a;">HOTKEY [3]</span>
+        <span class="type-pill">Rail Beam</span>
+      </div>
+      <h2 class="weapon-name c-violet">Photon Rifle</h2>
+      <div class="viewport">
+        <div class="sprite-box">
+          <canvas id="gun3" width="140" height="80"></canvas>
+          <span class="sprite-label">Firearm (5x)</span>
+        </div>
+        <div class="beam-box">
+          <canvas id="beam3" width="130" height="40"></canvas>
+          <span class="sprite-label">Violet Laser Beam</span>
+        </div>
+      </div>
+      <div class="stats-row">
+        <span class="stat-pill">DMG <span class="stat-val c-violet">28 HP</span></span>
+        <span class="stat-pill">SPEED <span class="stat-val">860 px/s</span></span>
+        <span class="stat-pill">RATE <span class="stat-val">Medium</span></span>
+      </div>
+      <p class="desc">Long-range precision particle rifle focusing ultra-high velocity violet photons that pierce through sector obstacles.</p>
+      <div class="special">✦ Supersonic 860 px/s velocity for sniping snipers</div>
+    </div>
+
+    <!-- 4. Dynamite Cannon -->
+    <div class="weapon-card border-crimson">
+      <div class="card-top">
+        <span class="slot-pill" style="background:#ef4444; color:#ffffff;">HOTKEY [4]</span>
+        <span class="type-pill">Explosive</span>
+      </div>
+      <h2 class="weapon-name c-crimson">Dynamite Cannon</h2>
+      <div class="viewport">
+        <div class="sprite-box">
+          <canvas id="gun4" width="130" height="80"></canvas>
+          <span class="sprite-label">Firearm (5x)</span>
+        </div>
+        <div class="beam-box">
+          <canvas id="beam4" width="130" height="40"></canvas>
+          <span class="sprite-label">Crimson Ordnance</span>
+        </div>
+      </div>
+      <div class="stats-row">
+        <span class="stat-pill">DMG <span class="stat-val c-crimson">40 HP</span></span>
+        <span class="stat-pill">SPEED <span class="stat-val">680 px/s</span></span>
+        <span class="stat-pill">AOE <span class="stat-val">65 px</span></span>
+      </div>
+      <p class="desc">Frontier brass launcher loaded with primed explosive canisters that detonate in a shockwave on enemy impact.</p>
+      <div class="special">✦ 65px Area of Effect damage radius wipes clusters</div>
+    </div>
+
+    <!-- 5. Scattergun -->
+    <div class="weapon-card border-amber">
+      <div class="card-top">
+        <span class="slot-pill" style="background:#f59e0b; color:#0f172a;">HOTKEY [5]</span>
+        <span class="type-pill">Multi-Pellet</span>
+      </div>
+      <h2 class="weapon-name c-amber">Cosmic Scattergun</h2>
+      <div class="viewport">
+        <div class="sprite-box">
+          <canvas id="gun5" width="130" height="80"></canvas>
+          <span class="sprite-label">Firearm (5x)</span>
+        </div>
+        <div class="beam-box">
+          <canvas id="beam5" width="130" height="40"></canvas>
+          <span class="sprite-label">3-Pellet Amber Trio</span>
+        </div>
+      </div>
+      <div class="stats-row">
+        <span class="stat-pill">DMG <span class="stat-val c-amber">30 HP (3x10)</span></span>
+        <span class="stat-pill">SPEED <span class="stat-val">720 px/s</span></span>
+        <span class="stat-pill">SPREAD <span class="stat-val">Parallel</span></span>
+      </div>
+      <p class="desc">Twin-barrel cosmic shotgun discharging three parallel high-velocity amber buckshot pellets for point-blank shredding.</p>
+      <div class="special">✦ Multi-hit spread covers broad vertical lanes</div>
+    </div>
+
+    <!-- 6. Aegis Blaster -->
+    <div class="weapon-card border-sky">
+      <div class="card-top">
+        <span class="slot-pill" style="background:#38bdf8; color:#0f172a;">HOTKEY [6]</span>
+        <span class="type-pill">Barrier Pulse</span>
+      </div>
+      <h2 class="weapon-name c-sky">Aegis Blaster</h2>
+      <div class="viewport">
+        <div class="sprite-box">
+          <canvas id="gun6" width="130" height="80"></canvas>
+          <span class="sprite-label">Firearm (5x)</span>
+        </div>
+        <div class="beam-box">
+          <canvas id="beam6" width="130" height="40"></canvas>
+          <span class="sprite-label">Shielded Pulse</span>
+        </div>
+      </div>
+      <div class="stats-row">
+        <span class="stat-pill">DMG <span class="stat-val c-sky">35 HP</span></span>
+        <span class="stat-pill">SPEED <span class="stat-val">780 px/s</span></span>
+        <span class="stat-pill">RATE <span class="stat-val">High</span></span>
+      </div>
+      <p class="desc">Harmonic pulse emitter forged from defensive shield cores, discharging dense cyan wave packets that smash heavy armor.</p>
+      <div class="special">✦ Resonates with player Aegis shield system</div>
+    </div>
+
+    <!-- 7. Chrono Cannon -->
+    <div class="weapon-card border-purple">
+      <div class="card-top">
+        <span class="slot-pill" style="background:#a855f7; color:#ffffff;">HOTKEY [7]</span>
+        <span class="type-pill">Quantum</span>
+      </div>
+      <h2 class="weapon-name c-purple">Chrono Cannon</h2>
+      <div class="viewport">
+        <div class="sprite-box">
+          <canvas id="gun7" width="130" height="80"></canvas>
+          <span class="sprite-label">Firearm (5x)</span>
+        </div>
+        <div class="beam-box">
+          <canvas id="beam7" width="130" height="40"></canvas>
+          <span class="sprite-label">Tachyon Beam</span>
+        </div>
+      </div>
+      <div class="stats-row">
+        <span class="stat-pill">DMG <span class="stat-val c-purple">32 HP</span></span>
+        <span class="stat-pill">SPEED <span class="stat-val">820 px/s</span></span>
+        <span class="stat-pill">RECOVERY <span class="stat-val">220ms</span></span>
+      </div>
+      <p class="desc">Temporal distortion weapon utilizing tachyon particle coils to warp enemy spatial coordinates and rupture their chassis.</p>
+      <div class="special">✦ Accelerated 820 px/s quantum particle stream</div>
+    </div>
+
+    <!-- 8. Hyper Laser -->
+    <div class="weapon-card border-emerald">
+      <div class="card-top">
+        <span class="slot-pill" style="background:#10b981; color:#0f172a;">HOTKEY [8]</span>
+        <span class="type-pill">Focused Ray</span>
+      </div>
+      <h2 class="weapon-name c-emerald">Hyper Laser</h2>
+      <div class="viewport">
+        <div class="sprite-box">
+          <canvas id="gun8" width="140" height="80"></canvas>
+          <span class="sprite-label">Firearm (5x)</span>
+        </div>
+        <div class="beam-box">
+          <canvas id="beam8" width="130" height="40"></canvas>
+          <span class="sprite-label">Emerald Heavy Ray</span>
+        </div>
+      </div>
+      <div class="stats-row">
+        <span class="stat-pill">DMG <span class="stat-val c-emerald">50 HP</span></span>
+        <span class="stat-pill">SPEED <span class="stat-val">940 px/s</span></span>
+        <span class="stat-pill">POWER <span class="stat-val">Anti-Armor</span></span>
+      </div>
+      <p class="desc">Continuous high-energy emerald heat ray with blistering 940 px/s velocity that incinerates elite sector sentinels.</p>
+      <div class="special">✦ Highest bullet velocity & massive single-target strike</div>
+    </div>
+
+    <!-- 9. Cluster Bomb -->
+    <div class="weapon-card border-pink">
+      <div class="card-top">
+        <span class="slot-pill" style="background:#ec4899; color:#ffffff;">HOTKEY [9]</span>
+        <span class="type-pill">Cataclysmic</span>
+      </div>
+      <h2 class="weapon-name c-pink">Cluster Bomb Launcher</h2>
+      <div class="viewport">
+        <div class="sprite-box">
+          <canvas id="gun9" width="130" height="80"></canvas>
+          <span class="sprite-label">Firearm (5x)</span>
+        </div>
+        <div class="beam-box">
+          <canvas id="beam9" width="130" height="40"></canvas>
+          <span class="sprite-label">Starburst Cluster</span>
+        </div>
+      </div>
+      <div class="stats-row">
+        <span class="stat-pill">DMG <span class="stat-val c-pink">60 HP</span></span>
+        <span class="stat-pill">SPEED <span class="stat-val">700 px/s</span></span>
+        <span class="stat-pill">AOE <span class="stat-val">75 px</span></span>
+      </div>
+      <p class="desc">High-yield starburst cannon unleashing multi-detonation warheads capable of breaking boss shields instantly.</p>
+      <div class="special">✦ Maximum 60 HP damage with giant 75px shockwave</div>
+    </div>
+
+  </div>
+
+  <script>
+    const S = 5; // 5x scale for pixel perfection
+
+    function drawPixelRect(ctx, x, y, w, h, fill, stroke) {
+      ctx.fillStyle = fill;
+      ctx.fillRect(x * S, y * S, w * S, h * S);
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x * S, y * S, w * S, h * S);
+      }
+    }
+
+    function drawPixelCircle(ctx, cx, cy, r, fill) {
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.arc(cx * S, cy * S, r * S, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 1. Revolver (24x16)
+    {
+      const ctx = document.getElementById('gun1').getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      const ox = 0, oy = 0;
+      drawPixelRect(ctx, ox+4, oy+8, 5, 7, '#78350f'); // Grip
+      drawPixelRect(ctx, ox+8, oy+5, 8, 5, '#475569'); // Body
+      drawPixelRect(ctx, ox+9, oy+7, 3, 3, '#facc15'); // Cylinder
+      drawPixelRect(ctx, ox+14, oy+5, 9, 3, '#94a3b8'); // Barrel
+      drawPixelRect(ctx, ox+5, oy+4, 3, 3, '#334155'); // Hammer
+    }
+
+    // 2. Plasma Blaster (24x16)
+    {
+      const ctx = document.getElementById('gun2').getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      const ox = 0, oy = 0;
+      drawPixelRect(ctx, ox+3, oy+7, 6, 8, '#1e293b'); // Cyber grip
+      drawPixelRect(ctx, ox+7, oy+4, 12, 6, '#0f172a'); // Body
+      drawPixelRect(ctx, ox+10, oy+5, 5, 4, '#00f0ff'); // Glowing battery
+      drawPixelRect(ctx, ox+19, oy+5, 4, 4, '#38bdf8'); // Emitter
+      drawPixelRect(ctx, ox+21, oy+6, 2, 2, '#ffffff'); // Tip
+    }
+
+    // 3. Photon Rifle (28x16)
+    {
+      const ctx = document.getElementById('gun3').getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      const ox = 0, oy = 0;
+      drawPixelRect(ctx, ox+2, oy+6, 7, 8, '#2e1065'); // Stock
+      drawPixelRect(ctx, ox+8, oy+4, 10, 6, '#4c1d95'); // Receiver
+      drawPixelRect(ctx, ox+11, oy+5, 5, 4, '#a855f7'); // Crystal
+      drawPixelRect(ctx, ox+18, oy+5, 8, 3, '#c084fc'); // Barrel
+      drawPixelRect(ctx, ox+24, oy+6, 3, 1, '#ffffff'); // Lens
+    }
+
+    // 4. Dynamite Cannon (26x16)
+    {
+      const ctx = document.getElementById('gun4').getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      const ox = 0, oy = 0;
+      drawPixelRect(ctx, ox+2, oy+6, 6, 8, '#334155'); // Grip
+      drawPixelRect(ctx, ox+7, oy+3, 13, 8, '#d97706'); // Brass tube
+      drawPixelRect(ctx, ox+17, oy+4, 7, 6, '#dc2626'); // Dynamite
+      drawPixelCircle(ctx, ox+24, oy+4, 2, '#facc15'); // Fuse spark
+    }
+
+    // 5. Scattergun (26x16)
+    {
+      const ctx = document.getElementById('gun5').getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      const ox = 0, oy = 0;
+      drawPixelRect(ctx, ox+2, oy+6, 8, 8, '#92400e'); // Stock
+      drawPixelRect(ctx, ox+9, oy+5, 5, 5, '#f59e0b'); // Breach
+      drawPixelRect(ctx, ox+14, oy+4, 11, 3, '#475569'); // Upper barrel
+      drawPixelRect(ctx, ox+14, oy+8, 11, 3, '#475569'); // Lower barrel
+    }
+
+    // 6. Aegis Blaster (26x16)
+    {
+      const ctx = document.getElementById('gun6').getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      const ox = 0, oy = 0;
+      drawPixelRect(ctx, ox+2, oy+6, 7, 8, '#0f172a'); // Grip
+      drawPixelRect(ctx, ox+8, oy+4, 11, 7, '#0284c7'); // Casing
+      drawPixelRect(ctx, ox+11, oy+5, 5, 5, '#38bdf8'); // Emitter
+      drawPixelRect(ctx, ox+19, oy+5, 6, 4, '#00f0ff'); // Muzzle
+      drawPixelRect(ctx, ox+23, oy+6, 2, 2, '#ffffff'); // Focal
+    }
+
+    // 7. Chrono Cannon (26x16)
+    {
+      const ctx = document.getElementById('gun7').getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      const ox = 0, oy = 0;
+      drawPixelRect(ctx, ox+2, oy+6, 7, 8, '#1e1b4b'); // Grip
+      drawPixelRect(ctx, ox+8, oy+4, 10, 7, '#581c87'); // Chamber
+      drawPixelRect(ctx, ox+10, oy+5, 6, 4, '#a855f7'); // Coil
+      drawPixelRect(ctx, ox+18, oy+5, 7, 3, '#d8b4fe'); // Emitter
+      drawPixelCircle(ctx, ox+24, oy+6, 1.5, '#ffffff'); // Lens
+    }
+
+    // 8. Hyper Laser (28x16)
+    {
+      const ctx = document.getElementById('gun8').getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      const ox = 0, oy = 0;
+      drawPixelRect(ctx, ox+2, oy+6, 7, 8, '#064e3b'); // Grip
+      drawPixelRect(ctx, ox+8, oy+3, 11, 8, '#065f46'); // Power block
+      drawPixelRect(ctx, ox+11, oy+5, 6, 4, '#10b981'); // Fusion
+      drawPixelRect(ctx, ox+19, oy+4, 8, 4, '#34d399'); // Barrel
+      drawPixelRect(ctx, ox+25, oy+5, 2, 2, '#ffffff'); // Lens
+    }
+
+    // 9. Cluster Bomb (26x16)
+    {
+      const ctx = document.getElementById('gun9').getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      const ox = 0, oy = 0;
+      drawPixelRect(ctx, ox+2, oy+6, 7, 8, '#500724'); // Stock
+      drawPixelRect(ctx, ox+8, oy+3, 12, 9, '#831843'); // Chamber
+      drawPixelRect(ctx, ox+11, oy+5, 6, 5, '#ec4899'); // Warhead
+      drawPixelRect(ctx, ox+20, oy+4, 5, 6, '#f43f5e'); // Exhaust
+      drawPixelCircle(ctx, ox+24, oy+4, 1.5, '#facc15'); // Spark
+    }
+
+    // Beams Rendering Helper
+    function drawBeam(id, color, glow, height = 8, isSpread = false) {
+      const canvas = document.getElementById(id);
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      
+      if (!isSpread) {
+        // Glow aura
+        ctx.shadowColor = glow;
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = color;
+        ctx.fillRect(10, (h - height) / 2, w - 24, height);
+
+        // Bright Core
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(18, (h - Math.max(2, height / 3)) / 2, w - 40, Math.max(2, height / 3));
+
+        // Muzzle Spark
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(8, h / 2, 4, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // 3 parallel pellets for shotgun
+        const offsets = [-10, 0, 10];
+        offsets.forEach(dy => {
+          ctx.shadowColor = glow;
+          ctx.shadowBlur = 8;
+          ctx.fillStyle = color;
+          ctx.fillRect(14, (h - 5) / 2 + dy, 70, 5);
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(20, (h - 2) / 2 + dy, 55, 2);
+        });
+      }
+    }
+
+    drawBeam('beam1', '#facc15', 'rgba(250, 204, 21, 0.8)', 6);
+    drawBeam('beam2', '#00f0ff', 'rgba(0, 240, 255, 0.9)', 8);
+    drawBeam('beam3', '#c084fc', 'rgba(192, 132, 252, 0.9)', 8);
+    drawBeam('beam4', '#ef4444', 'rgba(239, 68, 68, 0.9)', 12);
+    drawBeam('beam5', '#f59e0b', 'rgba(245, 158, 11, 0.9)', 5, true);
+    drawBeam('beam6', '#38bdf8', 'rgba(56, 189, 248, 0.9)', 8);
+    drawBeam('beam7', '#a855f7', 'rgba(168, 85, 247, 0.9)', 8);
+    drawBeam('beam8', '#10b981', 'rgba(16, 185, 129, 0.9)', 10);
+    drawBeam('beam9', '#ec4899', 'rgba(236, 72, 153, 0.9)', 12);
+  </script>
+</body>
+</html>

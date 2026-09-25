@@ -20,15 +20,23 @@ export class Bullet extends Phaser.Physics.Arcade.Sprite {
     scene.physics.add.existing(this);
 
     this.setSize(10, 6);
-    this.body.setAllowGravity(false);
-    this.setVelocityX(this.dir * this.speed);
-    this.setFlipX(this.dir > 0);
     this.setDepth(15);
+    this.initPhysics(this.dir);
 
     // Self-destruct after 3.2s
     this.lifespanTimer = scene.time.delayedCall(3200, () => {
       this.explode(false);
     });
+  }
+
+  initPhysics(dir) {
+    if (dir !== undefined) this.dir = dir;
+    if (this.body) {
+      this.body.setAllowGravity(false);
+      this.body.setGravityY(0);
+      this.setVelocity(this.dir * this.speed, 0);
+    }
+    this.setFlipX(this.dir > 0);
   }
 
   explode(hit = false) {

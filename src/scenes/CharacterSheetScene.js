@@ -21,6 +21,9 @@ export class CharacterSheetScene extends Phaser.Scene {
   }
 
   create() {
+    if (typeof window !== 'undefined' && window.syncActiveTabWithScene) {
+      window.syncActiveTabWithScene('CharacterSheetScene');
+    }
     const w = this.cameras.main.width;
     const h = this.cameras.main.height;
 
@@ -222,6 +225,10 @@ export class CharacterSheetScene extends Phaser.Scene {
       const skinKey = `player_${charKey.toLowerCase()}_${equippedOutfit}`;
       if (this.textures.exists(skinKey)) {
         textureKey = skinKey;
+      } else if (equippedOutfit === 'frontier_duster' && this.textures.exists('outfit_frontier_duster')) {
+        textureKey = 'outfit_frontier_duster';
+      } else if (equippedOutfit === 'desperado_poncho' && this.textures.exists('outfit_desperado_poncho')) {
+        textureKey = 'outfit_desperado_poncho';
       }
     }
     this.previewSprite.setTexture(textureKey);

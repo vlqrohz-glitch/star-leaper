@@ -1,3 +1,5 @@
+import { generateZenithAncientTextures } from './ZenithAncientTextures.js';
+
 /**
  * Boot Scene - Generates crisp original sci-fi procedural textures, tilesets,
  * character sprites, enemies, power-ups, and multi-layer parallax assets.
@@ -44,13 +46,18 @@ export class BootScene extends Phaser.Scene {
     this.createWeaponAndCombatTextures();
     this.createBossTextures();
 
-    // Dismiss loading indicator with fade
-    const loader = document.getElementById('game-loading-indicator');
-    if (loader) {
-      loader.style.transition = 'opacity 0.25s ease';
-      loader.style.opacity = '0';
-      loader.style.pointerEvents = 'none';
-      setTimeout(() => loader.remove(), 250);
+    // 10. Ancient Civilizations of Zenith Ruins & 1-Minute Dynamic Sky
+    generateZenithAncientTextures(this);
+
+    // Update loader progress & status
+    const statusText = document.getElementById('loading-status-text');
+    if (statusText) {
+      statusText.textContent = 'SYSTEMS CALIBRATED • 100%';
+      statusText.style.color = '#34d399';
+    }
+    const barFill = document.getElementById('loading-progress-fill');
+    if (barFill) {
+      barFill.style.width = '100%';
     }
 
     // Ready to start GameScene
@@ -1106,6 +1113,234 @@ export class BootScene extends Phaser.Scene {
         g.destroy();
       });
     });
+
+    // Dedicated Western Sheriff (Frontier Duster) & Western Gangster Desperado (Desperado Poncho)
+    const generateSheriffTexture = (key) => {
+      const g = this.make.graphics({ x: 0, y: 0, add: false });
+      // Long Leather Duster Coat Flaps (Back & Sides)
+      g.fillStyle(0x78350f, 1);
+      g.fillRect(6, 13, 20, 13);
+      g.fillStyle(0x5c2406, 1);
+      g.fillRect(4, 15, 4, 11);
+      g.fillRect(24, 15, 4, 11);
+
+      // Dark denim trousers under coat
+      g.fillStyle(0x1e3a8a, 1);
+      g.fillRect(9, 23, 14, 4);
+
+      // Heavy Cowboy Boots
+      g.fillStyle(0x3e1a06, 1);
+      g.fillRect(7, 26, 7, 6);
+      g.fillRect(18, 26, 7, 6);
+      g.fillStyle(0x291003, 1);
+      g.fillRect(5, 30, 3, 2);
+      g.fillRect(24, 30, 3, 2);
+      // Silver spurs
+      g.fillStyle(0xe2e8f0, 1);
+      g.fillRect(5, 28, 2, 2);
+      g.fillRect(25, 28, 2, 2);
+
+      // Marshal Vest (charcoal / dark slate)
+      g.fillStyle(0x1e293b, 1);
+      g.fillRect(11, 13, 10, 10);
+      // White shirt collar
+      g.fillStyle(0xf8fafc, 1);
+      g.fillRect(13, 12, 6, 2);
+      // Black string tie
+      g.fillStyle(0x09090b, 1);
+      g.fillRect(15, 13, 2, 4);
+      // Brass vest buttons
+      g.fillStyle(0xfacc15, 1);
+      g.fillRect(15, 17, 2, 1);
+      g.fillRect(15, 20, 2, 1);
+
+      // Coat Lapels & Collar
+      g.fillStyle(0x92400e, 1);
+      g.fillTriangle(8, 13, 12, 13, 9, 18);
+      g.fillTriangle(24, 13, 20, 13, 23, 18);
+
+      // Head & Sun-Tanned Face
+      g.fillStyle(0xfed7aa, 1);
+      g.fillCircle(16, 9.5, 4.8);
+      // Lawman Eyes
+      g.fillStyle(0x1e293b, 1);
+      g.fillRect(13, 8.5, 2, 1.5);
+      g.fillRect(18, 8.5, 2, 1.5);
+      // Classic Lawman Handlebar Moustache
+      g.fillStyle(0x451a03, 1);
+      g.fillRect(12, 11, 8, 2);
+      g.fillRect(11, 12, 2, 1.5);
+      g.fillRect(19, 12, 2, 1.5);
+
+      // Stetson Cowboy Hat
+      g.fillStyle(0x92400e, 1);
+      g.fillRect(10, 2, 12, 5.5);
+      g.fillStyle(0x713f12, 1);
+      g.fillRect(14, 1.5, 4, 1.5);
+      g.fillStyle(0x18181b, 1);
+      g.fillRect(10, 6, 12, 1.5);
+      g.fillStyle(0xfacc15, 1);
+      g.fillRect(15, 6, 2, 1.5);
+      g.fillStyle(0x854d0e, 1);
+      g.fillRect(5, 7, 22, 2.5);
+      g.fillStyle(0xa16207, 1);
+      g.fillRect(4, 5.5, 2, 2);
+      g.fillRect(26, 5.5, 2, 2);
+      g.fillStyle(0x451a03, 1);
+      g.fillRect(7, 8.5, 18, 1);
+
+      // Shining Golden 6-Point Star Badge on chest
+      g.fillStyle(0xfacc15, 1);
+      g.fillRect(10.5, 14.5, 4, 4);
+      g.fillStyle(0xfde047, 1);
+      g.fillRect(11.5, 13.5, 2, 1);
+      g.fillRect(11.5, 18.5, 2, 1);
+      g.fillRect(9.5, 15.5, 1, 2);
+      g.fillRect(14.5, 15.5, 1, 2);
+      g.fillStyle(0xffffff, 1);
+      g.fillRect(11.5, 15.5, 2, 2);
+
+      // Gun Belt & Brass Buckle
+      g.fillStyle(0x451a03, 1);
+      g.fillRect(9, 21.5, 14, 2);
+      g.fillStyle(0xfacc15, 1);
+      g.fillRect(14.5, 21, 3, 3);
+      // Right Hip Holster & Revolver Handle
+      g.fillStyle(0x5c2406, 1);
+      g.fillRect(21, 21, 4, 5);
+      g.fillStyle(0xfacc15, 1);
+      g.fillRect(22, 19.5, 3, 2.5);
+
+      g.generateTexture(key, 32, 32);
+      g.destroy();
+    };
+
+    const generateDesperadoTexture = (key) => {
+      const g = this.make.graphics({ x: 0, y: 0, add: false });
+      // Dark Outlaw Trousers
+      g.fillStyle(0x18181b, 1);
+      g.fillRect(9, 23, 14, 4);
+
+      // Heavy Scuffed Outlaw Boots
+      g.fillStyle(0x0f172a, 1);
+      g.fillRect(7, 26, 7, 6);
+      g.fillRect(18, 26, 7, 6);
+      g.fillStyle(0x27272a, 1);
+      g.fillRect(5, 30, 3, 2);
+      g.fillRect(24, 30, 3, 2);
+      // Iron Outlaw Spurs
+      g.fillStyle(0x94a3b8, 1);
+      g.fillRect(5, 28, 2, 2);
+      g.fillRect(25, 28, 2, 2);
+
+      // Iconic Draped Serape / Poncho
+      g.fillStyle(0x831843, 1);
+      g.fillRect(6, 13, 20, 10);
+      g.fillStyle(0x7f1d1d, 1);
+      g.fillTriangle(6, 21, 26, 21, 16, 26);
+
+      // Serape Horizontal Woven Pattern Stripes
+      g.fillStyle(0xdc2626, 1);
+      g.fillRect(6, 14, 20, 1.5);
+      g.fillStyle(0xf59e0b, 1);
+      g.fillRect(6, 16.5, 20, 1.5);
+      g.fillStyle(0x18181b, 1);
+      g.fillRect(6, 19, 20, 1.5);
+      g.fillStyle(0xfef08a, 1);
+      g.fillRect(6, 21.5, 20, 1);
+
+      // Aztec Central Diamond Motif
+      g.fillStyle(0xfde047, 1);
+      g.fillTriangle(12, 17, 20, 17, 16, 14);
+      g.fillTriangle(12, 17, 20, 17, 16, 20);
+      g.fillStyle(0xdc2626, 1);
+      g.fillRect(15, 16, 2, 2);
+
+      // Poncho Fringe Tassels
+      g.fillStyle(0xfef3c7, 1);
+      g.fillRect(8, 23.5, 2, 2);
+      g.fillRect(12, 25, 2, 2);
+      g.fillRect(18, 25, 2, 2);
+      g.fillRect(22, 23.5, 2, 2);
+
+      // Crossed Bullet Bandolier (Ammo Belt)
+      g.fillStyle(0x451a03, 1);
+      g.fillRect(7, 12.5, 17, 2.5);
+      // Brass cartridges
+      g.fillStyle(0xfacc15, 1);
+      g.fillRect(8, 12.5, 2, 2.5);
+      g.fillRect(12, 14, 2, 2.5);
+      g.fillRect(16, 16, 2, 2.5);
+      g.fillRect(20, 18, 2, 2.5);
+
+      // Head & Eyes
+      g.fillStyle(0xd4a373, 1);
+      g.fillCircle(16, 9.5, 4.8);
+      g.fillStyle(0x18181b, 1);
+      g.fillRect(11, 7.5, 10, 2);
+      // Narrow Desperado Piercing Eyes
+      g.fillStyle(0xfacc15, 1);
+      g.fillRect(12.5, 8.5, 2.5, 1.5);
+      g.fillRect(17, 8.5, 2.5, 1.5);
+      g.fillStyle(0x000000, 1);
+      g.fillRect(13.5, 8.5, 1.5, 1.5);
+      g.fillRect(18, 8.5, 1.5, 1.5);
+
+      // Crimson Outlaw Bandit Bandana covering nose and mouth
+      g.fillStyle(0xdc2626, 1);
+      g.fillRect(10, 10, 12, 3.5);
+      g.fillStyle(0xb91c1c, 1);
+      g.fillTriangle(10, 12, 22, 12, 16, 17);
+      // Bandana pattern knots / accents
+      g.fillStyle(0xfecaca, 1);
+      g.fillRect(13, 11.5, 1.5, 1);
+      g.fillRect(18, 11.5, 1.5, 1);
+      g.fillRect(15, 13.5, 2, 1);
+
+      // Wide-Brimmed Black Gambler Outlaw Hat
+      g.fillStyle(0x18181b, 1);
+      g.fillRect(10, 2.5, 12, 5);
+      g.fillStyle(0x27272a, 1);
+      g.fillRect(11, 2, 10, 1);
+      // Blood-Red Hat Band
+      g.fillStyle(0xef4444, 1);
+      g.fillRect(10, 6, 12, 1.5);
+      g.fillStyle(0xffffff, 1);
+      g.fillRect(15, 6, 2, 1.5);
+      // Wide Flat Brim
+      g.fillStyle(0x09090b, 1);
+      g.fillRect(4, 7, 24, 2.5);
+      g.fillStyle(0x27272a, 1);
+      g.fillRect(4, 7, 24, 0.8);
+      g.fillStyle(0x000000, 1);
+      g.fillRect(6, 8.5, 20, 1);
+
+      // Dual Quickdraw Holsters & Revolvers
+      g.fillStyle(0x292524, 1);
+      g.fillRect(4.5, 20, 3.5, 5);
+      g.fillStyle(0xf8fafc, 1);
+      g.fillRect(4, 18.5, 3, 2);
+      g.fillStyle(0x292524, 1);
+      g.fillRect(24, 20, 3.5, 5);
+      g.fillStyle(0xf8fafc, 1);
+      g.fillRect(25, 18.5, 3, 2);
+
+      g.generateTexture(key, 32, 32);
+      g.destroy();
+    };
+
+    // Generate for standalone outfits
+    generateSheriffTexture('outfit_frontier_duster');
+    generateSheriffTexture('player_sheriff');
+    generateDesperadoTexture('outfit_desperado_poncho');
+    generateDesperadoTexture('player_outlaw');
+
+    // Generate for all character combinations
+    const allChars = ['nova', 'zenith', 'atlas', 'lumen', 'wyatt', 'billy'];
+    allChars.forEach(char => {
+      generateSheriffTexture(`player_${char}_frontier_duster`);
+      generateDesperadoTexture(`player_${char}_desperado_poncho`);
+    });
   }
 
   /* -------------------------------------------------------------
@@ -1578,6 +1813,65 @@ export class BootScene extends Phaser.Scene {
     sc.fillCircle(3, 3, 1.5);
     sc.generateTexture('player_scatter', 6, 6);
     sc.destroy();
+
+    // 11. HORIZONTAL LASER BEAM / BULLET TRACER TEXTURES (High-Velocity Firearm Slugs)
+    const createLaserTexture = (key, width, height, outerColor, innerColor = 0xffffff) => {
+      const g = this.make.graphics({ x: 0, y: 0, add: false });
+      // Supersonic bullet tracer wake
+      g.fillStyle(outerColor, 0.45);
+      g.fillRoundedRect(0, 0, width, height, Math.floor(height / 2));
+      // Copper/Brass bullet body
+      g.fillStyle(outerColor, 0.95);
+      g.fillRoundedRect(2, 1, width - 4, height - 2, Math.floor((height - 2) / 2));
+      // White-hot incendiary tracer core
+      g.fillStyle(innerColor, 1);
+      g.fillRect(4, Math.floor(height / 2) - 1, width - 10, 2);
+      // Aerodynamic pointed bullet nose
+      g.fillStyle(innerColor, 0.95);
+      g.fillTriangle(width - 4, 1, width, Math.floor(height / 2), width - 4, height - 1);
+      g.generateTexture(key, width, height);
+      g.destroy();
+    };
+
+    createLaserTexture('laser_beam_gold', 34, 6, 0xfacc15);      // Revolver / Six-Shooter
+    createLaserTexture('laser_beam_cyan', 38, 6, 0x00f0ff);      // Plasma Blaster & Aegis Blaster
+    createLaserTexture('laser_beam_violet', 42, 6, 0xc084fc);    // Photon Rifle & Chrono Warp
+    createLaserTexture('laser_beam_crimson', 36, 6, 0xef4444);   // Dynamite Launcher & Cluster Bomb
+    createLaserTexture('laser_beam_amber', 28, 5, 0xf59e0b);     // Shotgun Buckshot
+    createLaserTexture('laser_beam_emerald', 44, 7, 0x10b981);   // Hyper Laser
+
+    // 12. AUTHENTIC GUNFIRE FX TEXTURES
+    // Ejected Brass Shell Casing (5x3 Brass Cartridge)
+    const shellG = this.make.graphics({ x: 0, y: 0, add: false });
+    shellG.fillStyle(0xd97706, 1); // Dark brass base rim
+    shellG.fillRect(0, 0, 1.5, 3);
+    shellG.fillStyle(0xfacc15, 1); // Bright polished brass casing
+    shellG.fillRect(1.5, 0.5, 3.5, 2);
+    shellG.fillStyle(0xfef08a, 1); // Metallic highlight reflection
+    shellG.fillRect(2, 0.5, 2.5, 1);
+    shellG.generateTexture('gun_shell_casing', 5, 3);
+    shellG.destroy();
+
+    // Billowing Gunpowder Smoke Puff (10x10 Soft Smoke)
+    const smokeG = this.make.graphics({ x: 0, y: 0, add: false });
+    smokeG.fillStyle(0xcbd5e1, 0.55);
+    smokeG.fillCircle(5, 5, 4.5);
+    smokeG.fillStyle(0xf1f5f9, 0.85);
+    smokeG.fillCircle(5, 5, 2.8);
+    smokeG.generateTexture('gun_smoke_puff', 10, 10);
+    smokeG.destroy();
+
+    // Fiery Starburst Muzzle Flash (16x12 Fiery Gunpowder Blast)
+    const flashG = this.make.graphics({ x: 0, y: 0, add: false });
+    flashG.fillStyle(0xf97316, 0.7); // Fiery orange outer flame
+    flashG.fillTriangle(0, 6, 16, 2, 16, 10);
+    flashG.fillTriangle(6, 0, 10, 12, 14, 6);
+    flashG.fillStyle(0xfacc15, 0.95); // Yellow gunpowder fireball
+    flashG.fillCircle(8, 6, 5);
+    flashG.fillStyle(0xffffff, 1); // Pure white-hot ignition center
+    flashG.fillCircle(9, 6, 2.5);
+    flashG.generateTexture('gun_muzzle_blast', 16, 12);
+    flashG.destroy();
   }
 
   /* -------------------------------------------------------------

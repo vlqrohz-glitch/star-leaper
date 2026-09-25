@@ -2,6 +2,28 @@
 
 All notable changes to the **Star-Leaper: Orion Odyssey** codebase will be documented in this file.
 
+## [Bugfix & Enhancement] - 2026-09-22
+### Gun Shooting Direction, Facing Tracking & Projectile Alignment Fix
+### Status: COMPLETED AND VERIFIED (14 / 14 Suites Passing, 350+ Assertions)
+
+### Bug Fixes & Architectural Improvements
+- **Phaser Arcade Group Defaults Fix**:
+  - Identified root cause where `this.playerProjectiles = this.physics.add.group()` applied group defaults (`setVelocityX: 0`, `setAllowGravity: true`) upon `group.add(bullet)`.
+  - Configured projectile groups with `{ allowGravity: false }` and implemented `initPhysics(dir)` on `PlayerBullet` and `Bullet` to reinforce horizontal velocity and zero gravity immediately after registration.
+- **Explicit Player Facing Direction Tracking**:
+  - Established `this.facing` (`'right'` | `'left'`) and `this.facingDir` (`1` | `-1`) on `Player` as the single source of truth for projectile direction.
+  - Added `getFacing()` and `getFacingDirection()` helper methods.
+  - Preserved facing state when stationary, jumping, and falling.
+- **Configurable Muzzle Offsets**:
+  - Defined `Player.MUZZLE_OFFSET_X = 18` and `Player.MUZZLE_OFFSET_Y = -2`.
+  - Mirrored muzzle offsets cleanly when facing left or right.
+- **Comprehensive Test Matrix Suite (`test_shooting_matrix.ps1`)**:
+  - Implemented automated CDP tests verifying Tests A through J (right, left, stationary, jumping, falling, rapid direction change, multi-shot, enemy hit, expiration).
+- **Technical Documentation**:
+  - Created [`docs/WEAPONS_AND_PROJECTILES.md`](file:///c:/Users/muiz.hameed/.gemini/antigravity-ide/scratch/star-leaper/docs/WEAPONS_AND_PROJECTILES.md).
+
+---
+
 ## [Stage 12] - 2026-09-15
 ### starleaper.io Domain Integration & Local Routing
 ### Status: COMPLETED AND VERIFIED (137 / 137 Tests Passing)

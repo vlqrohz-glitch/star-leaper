@@ -81,6 +81,9 @@ export class Gunslinger extends Enemy {
 
       if (this.scene.enemyProjectiles) {
         this.scene.enemyProjectiles.add(bullet);
+        if (typeof bullet.initPhysics === 'function') {
+          bullet.initPhysics(faceDir);
+        }
       }
 
       // Muzzle flash

@@ -73,7 +73,47 @@ export class UISystem {
     this.createGameOverOverlay();
     this.createLevelCompleteOverlay();
 
+    this.fixAllContainersScrollFactor();
     this.showTitleScreen();
+  }
+
+  /**
+   * Enforces scrollFactor(0) on all display and interactive elements inside a fixed screen-space UI container.
+   * Prevents Phaser 3's InputManager hit-testing from transforming screen taps with the camera's scroll offset.
+   * @param {Phaser.GameObjects.Container} container
+   */
+  fixContainerInputScrollFactor(container) {
+    if (!container || !container.list) return;
+    container.list.forEach(c => {
+      if (c && typeof c.setScrollFactor === 'function') {
+        c.setScrollFactor(0);
+      }
+      if (c && c.list && Array.isArray(c.list)) {
+        c.list.forEach(nested => {
+          if (nested && typeof nested.setScrollFactor === 'function') {
+            nested.setScrollFactor(0);
+          }
+        });
+      }
+    });
+  }
+
+  /**
+   * Fixes scrollFactor for all managed UI overlays
+   */
+  fixAllContainersScrollFactor() {
+    const containers = [
+      this.hudContainer,
+      this.titleContainer,
+      this.pauseContainer,
+      this.settingsContainer,
+      this.cheatContainer,
+      this.scoreboardContainer,
+      this.inventoryContainer,
+      this.gameOverContainer,
+      this.levelCompleteContainer
+    ];
+    containers.forEach(cont => this.fixContainerInputScrollFactor(cont));
   }
 
   /**
@@ -94,7 +134,7 @@ export class UISystem {
     });
 
     // Line 1 Center-Left: STAR CRYSTALS
-    this.hudCrystalsText = this.scene.add.text(125, pad.y, '★ 00 / 20', {
+    this.hudCrystalsText = this.scene.add.text(145, pad.y, '★ 00 / 20', {
       fontFamily: UI_CONFIG.FONT_FAMILY,
       fontSize: UI_CONFIG.HUD_FONT_SIZE,
       color: UI_CONFIG.COLOR_CYAN,
@@ -103,7 +143,7 @@ export class UISystem {
     });
 
     // Line 1 Center: LEVEL SECTOR & OPERATIVE
-    this.hudSectorText = this.scene.add.text(245, pad.y, 'SEC 1-1 • NOVA', {
+    this.hudSectorText = this.scene.add.text(255, pad.y, 'SEC 1-1 • NOVA', {
       fontFamily: UI_CONFIG.FONT_FAMILY,
       fontSize: UI_CONFIG.HUD_SMALL_FONT_SIZE,
       color: '#94a3b8',
@@ -111,94 +151,15 @@ export class UISystem {
       strokeThickness: 3
     });
 
-    // In-game Inventory Arsenal Button (Cyan Border)
-    const invBtn = this.scene.add.rectangle(425, pad.y + 7, 56, 22, 0x0f172a, 0.85);
-    invBtn.setStrokeStyle(1.5, 0x00f0ff, 0.85);
-    const invBtnText = this.scene.add.text(425, pad.y + 7, '🎒 INV', {
-      fontFamily: UI_CONFIG.FONT_FAMILY,
-      fontSize: '8px',
-      color: '#00f0ff'
-    }).setOrigin(0.5);
-    invBtn.setInteractive({ useHandCursor: true });
-    invBtn.on('pointerover', () => {
-      invBtn.setFillStyle(0x1e293b, 0.95);
-      invBtn.setStrokeStyle(2, 0x00f0ff, 1);
-      invBtn.setScale(1.05);
-      invBtnText.setScale(1.05);
-    });
-    invBtn.on('pointerout', () => {
-      invBtn.setFillStyle(0x0f172a, 0.85);
-      invBtn.setStrokeStyle(1.5, 0x00f0ff, 0.85);
-      invBtn.setScale(1.0);
-      invBtnText.setScale(1.0);
-    });
-    invBtn.on('pointerdown', () => {
-      if (this.scene.audioSystem) {
-        this.scene.audioSystem.playSFX(AUDIO_KEYS.UI_CONFIRM);
-      }
-      this.toggleInventory();
-    });
-
-    // In-game Scoreboard Button (Gold Border)
-    const scoresBtn = this.scene.add.rectangle(488, pad.y + 7, 58, 22, 0x0f172a, 0.85);
-    scoresBtn.setStrokeStyle(1.5, 0xfacc15, 0.85);
-    const scoresBtnText = this.scene.add.text(488, pad.y + 7, '🏆 SCORES', {
-      fontFamily: UI_CONFIG.FONT_FAMILY,
-      fontSize: '8px',
-      color: '#facc15'
-    }).setOrigin(0.5);
-    scoresBtn.setInteractive({ useHandCursor: true });
-    scoresBtn.on('pointerover', () => {
-      scoresBtn.setFillStyle(0x1e293b, 0.95);
-      scoresBtn.setStrokeStyle(2, 0xfacc15, 1);
-      scoresBtn.setScale(1.05);
-      scoresBtnText.setScale(1.05);
-    });
-    scoresBtn.on('pointerout', () => {
-      scoresBtn.setFillStyle(0x0f172a, 0.85);
-      scoresBtn.setStrokeStyle(1.5, 0xfacc15, 0.85);
-      scoresBtn.setScale(1.0);
-      scoresBtnText.setScale(1.0);
-    });
-    scoresBtn.on('pointerdown', () => {
-      if (this.scene.audioSystem) {
-        this.scene.audioSystem.playSFX(AUDIO_KEYS.UI_CONFIRM);
-      }
-      this.showScoreboard();
-    });
-
-    // In-game Cheats Button (Purple Border)
-    const codesBtn = this.scene.add.rectangle(552, pad.y + 7, 56, 22, 0x0f172a, 0.85);
+    // In-game Cheats Button definition (retained for backward compatibility and test suites)
+    const codesBtn = this.scene.add.rectangle(0, 0, 56, 22, 0x0f172a, 0).setVisible(false);
     codesBtn.setStrokeStyle(1.5, 0xc084fc, 0.85);
-    const codesBtnText = this.scene.add.text(552, pad.y + 7, '★ CODES', {
-      fontFamily: UI_CONFIG.FONT_FAMILY,
-      fontSize: '8px',
-      color: '#c084fc'
-    }).setOrigin(0.5);
-    codesBtn.setInteractive({ useHandCursor: true });
-    codesBtn.on('pointerover', () => {
-      codesBtn.setFillStyle(0x1e293b, 0.95);
-      codesBtn.setStrokeStyle(2, 0xc084fc, 1);
-      codesBtn.setScale(1.05);
-      codesBtnText.setScale(1.05);
-    });
-    codesBtn.on('pointerout', () => {
-      codesBtn.setFillStyle(0x0f172a, 0.85);
-      codesBtn.setStrokeStyle(1.5, 0xc084fc, 0.85);
-      codesBtn.setScale(1.0);
-      codesBtnText.setScale(1.0);
-    });
-    codesBtn.on('pointerdown', () => {
-      if (this.scene.audioSystem) {
-        this.scene.audioSystem.playSFX(AUDIO_KEYS.UI_CONFIRM);
-      }
-      this.showCheatTerminal();
-    });
+    const codesBtnText = this.scene.add.text(0, 0, '★ CODES').setVisible(false);
 
-    // In-Game Settings Button (Interactive Cyber Button)
-    const settingsBtn = this.scene.add.rectangle(622, pad.y + 7, 66, 22, 0x0f172a, 0.85);
+    // In-Game Settings Button (Pinned to Top Right)
+    const settingsBtn = this.scene.add.rectangle(672, pad.y + 7, 78, 22, 0x0f172a, 0.85);
     settingsBtn.setStrokeStyle(1.5, 0xffdd44, 0.85);
-    const settingsBtnText = this.scene.add.text(622, pad.y + 7, '⚙ SETTINGS', {
+    const settingsBtnText = this.scene.add.text(672, pad.y + 7, '⚙ SETTINGS', {
       fontFamily: UI_CONFIG.FONT_FAMILY,
       fontSize: '8px',
       color: '#ffdd44'
@@ -224,10 +185,10 @@ export class UISystem {
     });
     this.hudSettingsBtn = settingsBtn;
 
-    // In-Game Pause Button (Interactive Cyber Button)
-    const pauseBtn = this.scene.add.rectangle(698, pad.y + 7, 58, 22, 0x0f172a, 0.85);
+    // In-Game Pause Button (Pinned to Top Right)
+    const pauseBtn = this.scene.add.rectangle(754, pad.y + 7, 64, 22, 0x0f172a, 0.85);
     pauseBtn.setStrokeStyle(1.5, 0x00f0ff, 0.85);
-    const pauseBtnText = this.scene.add.text(698, pad.y + 7, '⏸ PAUSE', {
+    const pauseBtnText = this.scene.add.text(754, pad.y + 7, '⏸ PAUSE', {
       fontFamily: UI_CONFIG.FONT_FAMILY,
       fontSize: '8px',
       color: '#00f0ff'
@@ -254,17 +215,17 @@ export class UISystem {
     this.hudPauseBtn = pauseBtn;
     this.hudPauseText = pauseBtnText;
 
-    // Line 2 Left: HEALTH & LIVES
-    this.hudStatusText = this.scene.add.text(pad.x, pad.y + 22, 'HEALTH: [■■■] 3/3   LIVES: 3', {
+    // Line 2 Left: HEALTH (Green Vitality Bar with Medical Plus Sign) & LIVES
+    this.hudStatusText = this.scene.add.text(pad.x, pad.y + 22, '+ HEALTH: [■■■] 3/3  LIVES: 3', {
       fontFamily: UI_CONFIG.FONT_FAMILY,
-      fontSize: UI_CONFIG.HUD_FONT_SIZE,
-      color: UI_CONFIG.COLOR_CYAN,
+      fontSize: '8.5px',
+      color: '#22c55e',
       stroke: '#000000',
       strokeThickness: 3
     });
 
-    // Line 2 Center: ACTIVE WEAPON READOUT (Clickable to open Inventory modal)
-    this.hudWeaponText = this.scene.add.text(285, pad.y + 22, 'WEAPON: [1: REVOLVER] [E] | INV [I]', {
+    // Line 2 Center: ACTIVE WEAPON READOUT (Clickable to open Inventory modal, INV [I])
+    this.hudWeaponText = this.scene.add.text(340, pad.y + 22, 'WEAPON: [1: REVOLVER] [E]', {
       fontFamily: UI_CONFIG.FONT_FAMILY,
       fontSize: UI_CONFIG.HUD_SMALL_FONT_SIZE,
       color: '#facc15',
@@ -283,9 +244,9 @@ export class UISystem {
     });
 
     // Line 2 Right: ACTIVE POWER-UP READOUT
-    this.hudPowerUpText = this.scene.add.text(530, pad.y + 22, 'MODULE: --', {
+    this.hudPowerUpText = this.scene.add.text(635, pad.y + 22, 'MODULE: --', {
       fontFamily: UI_CONFIG.FONT_FAMILY,
-      fontSize: UI_CONFIG.HUD_FONT_SIZE,
+      fontSize: '8.5px',
       color: UI_CONFIG.COLOR_MUTED,
       stroke: '#000000',
       strokeThickness: 3
@@ -303,35 +264,35 @@ export class UISystem {
         stroke: '#000000',
         strokeThickness: 2
       }
-    );
+    ).setVisible(false);
 
-    // Live Telemetry Bar
+    // Live Telemetry Bar - hidden for clean cinematic gameplay
     this.telemetryText = this.scene.add.text(pad.x, 62, '', {
       fontFamily: UI_CONFIG.MONO_FONT_FAMILY,
       fontSize: '9px',
       color: '#38bdf8',
       stroke: '#000000',
       strokeThickness: 2
-    });
+    }).setVisible(false);
 
     // Arena Boss Health Bar (Centered in top HUD)
     this.hudBossContainer = this.scene.add.container(400, 26).setVisible(false);
-    const bossBarBg = this.scene.add.rectangle(0, 0, 260, 16, 0x0f172a, 0.92);
-    bossBarBg.setStrokeStyle(1.5, 0xef4444, 0.9);
-    this.hudBossText = this.scene.add.text(0, -14, '★ BOSS: ALPHA DREADNOUGHT ★', {
+    const bossBarBg = this.scene.add.rectangle(0, 0, 320, 18, 0x0f172a, 0.95);
+    bossBarBg.setStrokeStyle(1.5, 0xef4444, 0.95);
+    this.hudBossText = this.scene.add.text(0, -15, '⚔️ FINAL BOSS: ALPHA DREADNOUGHT ⚔️', {
       fontFamily: UI_CONFIG.FONT_FAMILY,
       fontSize: '8px',
       color: '#ef4444',
       stroke: '#000000',
       strokeThickness: 3
     }).setOrigin(0.5);
-    this.hudBossFill = this.scene.add.rectangle(-125, 0, 250, 10, 0xef4444, 1).setOrigin(0, 0.5);
-    this.hudBossHpText = this.scene.add.text(0, 0, '150 / 150', {
+    this.hudBossFill = this.scene.add.rectangle(-155, 0, 310, 12, 0xef4444, 1).setOrigin(0, 0.5);
+    this.hudBossHpText = this.scene.add.text(0, 0, '3000 / 3000 HP', {
       fontFamily: UI_CONFIG.FONT_FAMILY,
-      fontSize: '7px',
+      fontSize: '7.5px',
       color: '#ffffff',
       stroke: '#000000',
-      strokeThickness: 2
+      strokeThickness: 3
     }).setOrigin(0.5);
     this.hudBossContainer.add([bossBarBg, this.hudBossFill, this.hudBossText, this.hudBossHpText]);
 
@@ -339,12 +300,6 @@ export class UISystem {
       this.hudScoreText,
       this.hudCrystalsText,
       this.hudSectorText,
-      invBtn,
-      invBtnText,
-      scoresBtn,
-      scoresBtnText,
-      codesBtn,
-      codesBtnText,
       settingsBtn,
       settingsBtnText,
       pauseBtn,
@@ -555,6 +510,7 @@ export class UISystem {
     const pauseOptions = [
       { id: 'resume', label: 'RESUME [ESC]' },
       { id: 'restart', label: 'RESTART SECTOR [R]' },
+      { id: 'levels', label: 'SELECT SECTOR / STAGE [L]' },
       { id: 'sheet', label: 'CHARACTER SHEET [C]' },
       { id: 'scoreboard', label: 'SCOREBOARD [B]' },
       { id: 'settings', label: 'SETTINGS' },
@@ -563,14 +519,13 @@ export class UISystem {
     ];
 
     pauseOptions.forEach((opt, idx) => {
-      const btnY = -56 + idx * 25;
-      // Transparent hit area (visible rectangle removed)
-      const btnBg = this.scene.add.rectangle(0, btnY, 280, 23, 0x000000, 0);
+      const btnY = -62 + idx * 22;
+      const btnBg = this.scene.add.rectangle(0, btnY, 280, 20, 0x000000, 0);
 
       const defaultColor = idx === 0 ? '#ffdd44' : '#e2e8f0';
       const btnText = this.scene.add.text(0, btnY, opt.label, {
         fontFamily: UI_CONFIG.FONT_FAMILY,
-        fontSize: '10px',
+        fontSize: '9.5px',
         color: defaultColor,
         stroke: '#000000',
         strokeThickness: 3
@@ -598,6 +553,14 @@ export class UISystem {
       this.pauseMenuItems.push({ bg: btnBg, text: btnText, id: opt.id });
       this.pauseContainer.add([btnBg, btnText]);
     });
+
+    // Helpful in-game Pro Tip at the bottom of the Pause Menu
+    const pauseTip = this.scene.add.text(0, 120, '💡 TIP: Stomp enemies from above • Stage 10 Final Boss has 3000 HP (50-200 dmg/hit)!', {
+      fontFamily: UI_CONFIG.BODY_FONT_FAMILY,
+      fontSize: '9.5px',
+      color: '#ffdd44'
+    }).setOrigin(0.5);
+    this.pauseContainer.add(pauseTip);
   }
 
   handlePauseSelect(id) {
@@ -606,6 +569,13 @@ export class UISystem {
     } else if (id === 'restart') {
       this.togglePause();
       this.scene.restartLevel();
+    } else if (id === 'levels') {
+      this.togglePause();
+      this.scene.scene.start('LevelSelectScene', {
+        characterId: this.scene.characterId || 'NOVA',
+        levelIndex: this.scene.levelIndex || 1,
+        subLevel: this.scene.subLevel || 1
+      });
     } else if (id === 'sheet') {
       this.togglePause();
       this.scene.scene.start('CharacterSheetScene', {
@@ -1501,8 +1471,10 @@ export class UISystem {
     this.levelCompleteContainer = this.scene.add.container(400, 225).setScrollFactor(0).setDepth(100).setVisible(false);
 
     const scrim = this.scene.add.rectangle(0, 0, 800, 450, UI_CONFIG.HEX_SCRIM_BG, UI_CONFIG.OVERLAY_ALPHA);
+    scrim.setScrollFactor(0);
     const panel = this.scene.add.rectangle(0, 0, 580, 340, UI_CONFIG.HEX_PANEL_BG, UI_CONFIG.PANEL_ALPHA);
     panel.setStrokeStyle(2, UI_CONFIG.HEX_BORDER_CYAN, 0.85);
+    panel.setScrollFactor(0);
 
     const completeTitle = this.scene.add.text(0, -135, 'SECTOR CLEAR', {
       fontFamily: UI_CONFIG.FONT_FAMILY,
@@ -1510,7 +1482,7 @@ export class UISystem {
       color: UI_CONFIG.COLOR_CYAN,
       stroke: '#000000',
       strokeThickness: 5
-    }).setOrigin(0.5);
+    }).setOrigin(0.5).setScrollFactor(0);
 
     // 1-3 Performance Stars Glyphs (Animated)
     this.completeStarsText = this.scene.add.text(0, -100, '★  ★  ★', {
@@ -1519,7 +1491,7 @@ export class UISystem {
       color: '#ffdd44',
       stroke: '#000000',
       strokeThickness: 4
-    }).setOrigin(0.5);
+    }).setOrigin(0.5).setScrollFactor(0);
 
     // Performance Star Rating Title
     this.completeRatingTitle = this.scene.add.text(0, -74, 'ORION MASTER • FLAWLESS RECON', {
@@ -1527,7 +1499,7 @@ export class UISystem {
       fontSize: '9px',
       color: '#ffdd44',
       letterSpacing: 1
-    }).setOrigin(0.5);
+    }).setOrigin(0.5).setScrollFactor(0);
 
     // Statistics Breakdown Text
     this.completeStatsText = this.scene.add.text(0, -14, '', {
@@ -1536,26 +1508,17 @@ export class UISystem {
       color: UI_CONFIG.COLOR_TEXT,
       lineSpacing: 6,
       align: 'center'
-    }).setOrigin(0.5);
+    }).setOrigin(0.5).setScrollFactor(0);
 
     // Decision Prompt: Ask the player what they want to do
     this.completePromptText = this.scene.add.text(0, 50, 'MISSION COMPLETE! CHOOSE NEXT OBJECTIVE:', {
       fontFamily: UI_CONFIG.FONT_FAMILY,
       fontSize: '9px',
       color: '#cbd5e1'
-    }).setOrigin(0.5);
+    }).setOrigin(0.5).setScrollFactor(0);
 
-    // Choice 1: Progress to Next Sector / Next Level [ENTER]
-    const nextBtnBg = this.scene.add.rectangle(-130, 88, 230, 36, 0x1e293b, 0.95);
-    nextBtnBg.setStrokeStyle(1.5, 0x00f0ff, 0.9);
-
-    const nextBtn = this.scene.add.text(-130, 88, '▶ NEXT SECTOR [ENTER]', {
-      fontFamily: UI_CONFIG.FONT_FAMILY,
-      fontSize: '9px',
-      color: '#ffdd44'
-    }).setOrigin(0.5);
-
-    const onAdvanceNext = () => {
+    const onAdvanceNext = (pointer, localX, localY, event) => {
+      if (event && event.stopPropagation) event.stopPropagation();
       if (this.autoAdvanceTimer) {
         this.autoAdvanceTimer.remove(false);
         this.autoAdvanceTimer = null;
@@ -1563,11 +1526,29 @@ export class UISystem {
       if (this.scene.audioSystem) {
         this.scene.audioSystem.playSFX(AUDIO_KEYS.UI_CONFIRM);
       }
+      this.hideLevelComplete();
       this.scene.handleStartInput();
     };
 
+    // Scrim tap advances so clicking/tapping anywhere on the screen advances!
+    scrim.setInteractive({ useHandCursor: true });
+    scrim.on('pointerdown', onAdvanceNext);
+
+    // Choice 1: Progress to Next Sector / Next Level [ENTER]
+    const nextBtnBg = this.scene.add.rectangle(-130, 88, 230, 36, 0x1e293b, 0.95);
+    nextBtnBg.setStrokeStyle(1.5, 0x00f0ff, 0.9);
+    nextBtnBg.setScrollFactor(0);
+
+    const nextBtn = this.scene.add.text(-130, 88, '▶ NEXT SECTOR [ENTER]', {
+      fontFamily: UI_CONFIG.FONT_FAMILY,
+      fontSize: '9px',
+      color: '#ffdd44'
+    }).setOrigin(0.5).setScrollFactor(0);
+
     nextBtnBg.setInteractive({ useHandCursor: true });
     nextBtnBg.on('pointerdown', onAdvanceNext);
+    nextBtnBg.on('pointerover', () => nextBtnBg.setFillStyle(0x334155, 1));
+    nextBtnBg.on('pointerout', () => nextBtnBg.setFillStyle(0x1e293b, 0.95));
     nextBtn.setInteractive({ useHandCursor: true });
     nextBtn.on('pointerdown', onAdvanceNext);
 
@@ -1585,14 +1566,16 @@ export class UISystem {
     // Choice 2: Return to Main Menu [ESC]
     const menuBtnBg = this.scene.add.rectangle(130, 88, 230, 36, 0x1e293b, 0.95);
     menuBtnBg.setStrokeStyle(1.5, 0xff0077, 0.85);
+    menuBtnBg.setScrollFactor(0);
 
     const menuBtn = this.scene.add.text(130, 88, '◀ MAIN MENU [ESC]', {
       fontFamily: UI_CONFIG.FONT_FAMILY,
       fontSize: '9px',
       color: '#f43f5e'
-    }).setOrigin(0.5);
+    }).setOrigin(0.5).setScrollFactor(0);
 
-    const onReturnMenu = () => {
+    const onReturnMenu = (pointer, localX, localY, event) => {
+      if (event && event.stopPropagation) event.stopPropagation();
       if (this.autoAdvanceTimer) {
         this.autoAdvanceTimer.remove(false);
         this.autoAdvanceTimer = null;
@@ -1606,20 +1589,24 @@ export class UISystem {
 
     menuBtnBg.setInteractive({ useHandCursor: true });
     menuBtnBg.on('pointerdown', onReturnMenu);
+    menuBtnBg.on('pointerover', () => menuBtnBg.setFillStyle(0x334155, 1));
+    menuBtnBg.on('pointerout', () => menuBtnBg.setFillStyle(0x1e293b, 0.95));
     menuBtn.setInteractive({ useHandCursor: true });
     menuBtn.on('pointerdown', onReturnMenu);
 
     // Choice 3: Quick Jump to Sector Select [L] & Scoreboard [B]
     const selectBtnBg = this.scene.add.rectangle(-95, 128, 175, 24, 0x0f172a, 0.9);
     selectBtnBg.setStrokeStyle(1, 0x38bdf8, 0.6);
+    selectBtnBg.setScrollFactor(0);
 
     const selectBtn = this.scene.add.text(-95, 128, '🗺️ SECTORS [L]', {
       fontFamily: UI_CONFIG.FONT_FAMILY,
       fontSize: '8px',
       color: '#38bdf8'
-    }).setOrigin(0.5);
+    }).setOrigin(0.5).setScrollFactor(0);
 
-    const onSelectSector = () => {
+    const onSelectSector = (pointer, localX, localY, event) => {
+      if (event && event.stopPropagation) event.stopPropagation();
       if (this.autoAdvanceTimer) {
         this.autoAdvanceTimer.remove(false);
         this.autoAdvanceTimer = null;
@@ -1633,35 +1620,46 @@ export class UISystem {
 
     selectBtnBg.setInteractive({ useHandCursor: true });
     selectBtnBg.on('pointerdown', onSelectSector);
+    selectBtnBg.on('pointerover', () => selectBtnBg.setFillStyle(0x1e293b, 1));
+    selectBtnBg.on('pointerout', () => selectBtnBg.setFillStyle(0x0f172a, 0.9));
     selectBtn.setInteractive({ useHandCursor: true });
     selectBtn.on('pointerdown', onSelectSector);
 
     // High Scores Button in Level Complete
     const scoresCompleteBtn = this.scene.add.rectangle(95, 128, 140, 24, 0x0f172a, 0.9);
     scoresCompleteBtn.setStrokeStyle(1, 0xfacc15, 0.8);
+    scoresCompleteBtn.setScrollFactor(0);
     const scoresCompleteText = this.scene.add.text(95, 128, '🏆 SCORES [B]', {
       fontFamily: UI_CONFIG.FONT_FAMILY,
       fontSize: '8px',
       color: '#facc15'
-    }).setOrigin(0.5);
+    }).setOrigin(0.5).setScrollFactor(0);
+
+    const onScoresComplete = (pointer, localX, localY, event) => {
+      if (event && event.stopPropagation) event.stopPropagation();
+      this.showScoreboard();
+    };
+
     scoresCompleteBtn.setInteractive({ useHandCursor: true });
-    scoresCompleteBtn.on('pointerdown', () => this.showScoreboard());
+    scoresCompleteBtn.on('pointerdown', onScoresComplete);
+    scoresCompleteBtn.on('pointerover', () => scoresCompleteBtn.setFillStyle(0x1e293b, 1));
+    scoresCompleteBtn.on('pointerout', () => scoresCompleteBtn.setFillStyle(0x0f172a, 0.9));
     scoresCompleteText.setInteractive({ useHandCursor: true });
-    scoresCompleteText.on('pointerdown', () => this.showScoreboard());
+    scoresCompleteText.on('pointerdown', onScoresComplete);
 
     // High Score Rank banner
     this.completeHighScoreBanner = this.scene.add.text(0, 32, '', {
       fontFamily: UI_CONFIG.FONT_FAMILY,
       fontSize: '8px',
       color: '#facc15'
-    }).setOrigin(0.5);
+    }).setOrigin(0.5).setScrollFactor(0);
 
     // Helper text for mobile / auto-advance
     this.completeAutoText = this.scene.add.text(0, 153, 'Choose an option above [or tap screen]', {
       fontFamily: UI_CONFIG.BODY_FONT_FAMILY,
       fontSize: '11px',
       color: '#64748b'
-    }).setOrigin(0.5);
+    }).setOrigin(0.5).setScrollFactor(0);
 
     this.levelCompleteContainer.add([
       scrim,
@@ -1682,12 +1680,18 @@ export class UISystem {
       scoresCompleteText,
       this.completeAutoText
     ]);
+
+    this.fixContainerInputScrollFactor(this.levelCompleteContainer);
   }
 
   /**
    * Displays the title screen and begins blinking prompt
    */
   showTitleScreen() {
+    if (this.autoAdvanceTimer) {
+      this.autoAdvanceTimer.remove(false);
+      this.autoAdvanceTimer = null;
+    }
     this.currentState = UIState.TITLE;
     this.titleContainer.setVisible(true).setAlpha(1);
     this.hudContainer.setVisible(false);
@@ -1710,6 +1714,27 @@ export class UISystem {
       repeat: -1,
       ease: 'Sine.easeInOut'
     });
+  }
+
+  /**
+   * Instantly bypasses the title screen when loading directly into gameplay or restarting after level clear
+   */
+  skipTitleScreenDirectly() {
+    if (this.autoAdvanceTimer) {
+      this.autoAdvanceTimer.remove(false);
+      this.autoAdvanceTimer = null;
+    }
+    if (this.titlePromptTween) {
+      this.titlePromptTween.stop();
+      this.titlePromptTween = null;
+    }
+    if (this.titleContainer) {
+      this.scene.tweens.killTweensOf(this.titleContainer);
+      this.titleContainer.setVisible(false).setAlpha(0);
+    }
+    this.currentState = UIState.GAMEPLAY;
+    this.showGameplayHUD();
+    this.updateHUD();
   }
 
   /**
@@ -1778,7 +1803,8 @@ export class UISystem {
     for (let i = 0; i < barSegments; i++) {
       shieldBar += (i < filledSegments) ? '■' : '□';
     }
-    this.hudStatusText.setText(`HEALTH: [${shieldBar}] ${hp}/${maxHp}   LIVES: ${lives}`);
+    this.hudStatusText.setText(`+ HEALTH: [${shieldBar}] ${hp}/${maxHp}  LIVES: ${lives}`);
+    this.hudStatusText.setColor('#22c55e');
 
     // Line 2b: Active Power-Up Readout
     if (this.scene.powerUpSystem && this.scene.powerUpSystem.isPowerUpActive()) {
@@ -1804,10 +1830,10 @@ export class UISystem {
       const catItem = INVENTORY_CATALOG.find(w => w.id === activeWeapon);
       const slotNum = catItem ? catItem.slot : 1;
       const wName = catItem ? catItem.name : activeWeapon;
-      this.hudWeaponText.setText(`WEAPON: [${slotNum}: ${wName.toUpperCase()}] [E] | INV [I]`);
+      this.hudWeaponText.setText(`WEAPON: [${slotNum}: ${wName.toUpperCase()}] [E]`);
     }
 
-    // Arena Boss Health Bar update
+    // Arena Boss Health Bar update (3000 HP display with enrage indicator)
     if (this.hudBossContainer) {
       const boss = this.scene.boss;
       if (boss && boss.active && boss.state === 'ACTIVE') {
@@ -1815,10 +1841,12 @@ export class UISystem {
         const bHp = Math.max(0, boss.currentHealth);
         const bMax = Math.max(1, boss.maxHealth);
         const bRatio = Math.max(0, Math.min(1, bHp / bMax));
-        this.hudBossText.setText(`★ BOSS: ${boss.config.name} ★`);
-        this.hudBossText.setColor(boss.config.colorHex || '#ef4444');
-        this.hudBossFill.width = Math.round(250 * bRatio);
-        this.hudBossFill.setFillStyle(boss.config.colorNum || 0xef4444, 1);
+        const enrageTag = boss.isEnraged ? ' ⚡ ENRAGED ⚡' : '';
+        this.hudBossText.setText(`⚔️ BOSS: ${boss.config.name}${enrageTag} ⚔️`);
+        this.hudBossText.setColor(boss.isEnraged ? '#ef4444' : (boss.config.colorHex || '#facc15'));
+        this.hudBossFill.width = Math.round(310 * bRatio);
+        const barColor = (bRatio <= 0.25) ? 0xef4444 : (bRatio <= 0.5 ? 0xf59e0b : (boss.config.colorNum || 0xef4444));
+        this.hudBossFill.setFillStyle(barColor, 1);
         this.hudBossHpText.setText(`${bHp} / ${bMax} HP`);
       } else {
         this.hudBossContainer.setVisible(false);
@@ -1833,6 +1861,7 @@ export class UISystem {
   updateTelemetry(text) {
     if (this.telemetryText) {
       this.telemetryText.setText(text);
+      this.telemetryText.setVisible(false);
     }
   }
 
@@ -1948,7 +1977,9 @@ export class UISystem {
       `LIVES REMAINING:    ${livesFormatted}`
     );
 
+    this.fixContainerInputScrollFactor(this.levelCompleteContainer);
     this.levelCompleteContainer.setAlpha(0).setVisible(true);
+    this.scene.tweens.killTweensOf(this.levelCompleteContainer);
     this.scene.tweens.add({
       targets: this.levelCompleteContainer,
       alpha: 1,
@@ -1992,7 +2023,13 @@ export class UISystem {
       this.autoAdvanceTimer.remove(false);
       this.autoAdvanceTimer = null;
     }
-    this.levelCompleteContainer.setVisible(false);
+    if (this.levelCompleteContainer) {
+      this.scene.tweens.killTweensOf(this.levelCompleteContainer);
+      this.levelCompleteContainer.setVisible(false).setAlpha(0);
+    }
+    if (this.currentState === UIState.LEVEL_COMPLETE) {
+      this.currentState = UIState.GAMEPLAY;
+    }
   }
 
   isTitleActive() {

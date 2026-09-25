@@ -72,6 +72,10 @@ An original 2D side-scrolling browser platformer created from scratch, inspired 
 - **Features**: Dedicated `AudioSystem` (`src/systems/AudioSystem.js`) and `FeedbackSystem` (`src/systems/FeedbackSystem.js`) backed by centralized configuration (`src/config/audioConfig.js`); zero-dependency procedural Web Audio synthesis for sound effects (`UI_START`, `CRYSTAL_COLLECT`, `ENEMY_DEFEAT`, `PLAYER_DAMAGE`, `PLAYER_DEATH`, `PLAYER_RESPAWN`, `POWERUP_COLLECT`, `POWERUP_ACTIVATE`, `POWERUP_EXPIRE`, `GOAL_REACHED`, `LEVEL_COMPLETE`, `GAME_OVER`) and ambient music states (`TITLE_MUSIC`, `GAMEPLAY_MUSIC`, `GAME_OVER_MUSIC`, `COMPLETION_MUSIC`); restrained screen shakes, temporary player color flashes, and self-cleaning floating score labels (`+100`, `+200`); real-time mute support (`M` key); full cleanup on restart and completion boundaries.
 - **Key Decisions**: Synthesized audio natively via the browser Web Audio API to eliminate external audio dependencies and ensure 100% original sci-fi sound; decoupled feedback from gameplay logic with strict suppression upon level completion or Game Over.
 
+### Ballistics & Projectile Direction System (Completed & Verified)
+- **Features**: Resolved downward shooting bug caused by Phaser Arcade Group defaults stomping bullet velocity and gravity; established explicit player facing tracking (`this.facing = 'right' | 'left'`); configured symmetrical gun muzzle offsets (`Player.MUZZLE_OFFSET_X = 18`, `Player.MUZZLE_OFFSET_Y = -2`); implemented `initPhysics(dir)` on `PlayerBullet` and `Bullet` for strictly horizontal trajectory (`velocityY = 0`, `allowGravity = false`); verified across all 10 test matrix scenarios (A through J).
+- **Key Decisions**: Decoupled physical projectile velocity from visual sprite orientation; enforced group `allowGravity: false` and re-applied physics settings immediately upon group registration.
+
 ---
 
 ## 4. Known Limitations & Technical Notes

@@ -11,6 +11,10 @@ import { PlayerBullet } from './PlayerBullet.js';
  * with individual physics, animations, and state management.
  */
 export class Player extends Phaser.Physics.Arcade.Sprite {
+  // Configurable Muzzle Offsets from Player Center (in pixels)
+  static MUZZLE_OFFSET_X = 18;
+  static MUZZLE_OFFSET_Y = -2;
+
   /**
    * @param {Phaser.Scene} scene
    * @param {number} x
@@ -43,6 +47,10 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     // Movement & Life Cycle State
     this.state = PlayerState.IDLE;
     this.lifeState = LifeState.ALIVE;
+
+    // Single Source of Truth for Facing Direction ('right' | 'left')
+    this.facing = 'right';
+    this.facingDir = 1;
 
     // Internal Jump & Timing State
     this.isJumping = false;
@@ -90,6 +98,10 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       const skinKey = `player_${this.characterId.toLowerCase()}_${outfitId}`;
       if (this.scene.textures.exists(skinKey)) {
         tex = skinKey;
+      } else if (outfitId === 'frontier_duster' && this.scene.textures.exists('outfit_frontier_duster')) {
+        tex = 'outfit_frontier_duster';
+      } else if (outfitId === 'desperado_poncho' && this.scene.textures.exists('outfit_desperado_poncho')) {
+        tex = 'outfit_desperado_poncho';
       }
     }
     if (this.scene.textures.exists(tex)) {
@@ -221,6 +233,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
     if (leftDown && !rightDown) {
       // Accelerate Left
+      this.facing = 'left';
+      this.facingDir = -1;
       this.setFlipX(true);
       if (vx > 0) {
         // Turning around: apply deceleration first to reverse momentum smoothly
@@ -231,6 +245,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       this.setVelocityX(vx);
     } else if (rightDown && !leftDown) {
       // Accelerate Right
+      this.facing = 'right';
+      this.facingDir = 1;
       this.setFlipX(false);
       if (vx < 0) {
         // Turning around: apply deceleration first to reverse momentum smoothly
@@ -240,13 +256,29 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       }
       this.setVelocityX(vx);
     } else {
-      // No horizontal input: smoothly decelerate toward zero
+      // No horizontal input: smoothly decelerate toward zero (preserves last facing direction)
       if (Math.abs(vx) <= decel * dt) {
         this.setVelocityX(0);
       } else {
         this.setVelocityX(vx - Math.sign(vx) * decel * dt);
       }
     }
+  }
+
+  /**
+   * Retrieves player facing direction as string ('right' or 'left')
+   * @returns {string}
+   */
+  getFacing() {
+    return this.facing || 'right';
+  }
+
+  /**
+   * Retrieves horizontal directional multiplier (1 for right, -1 for left)
+   * @returns {number}
+   */
+  getFacingDirection() {
+    return this.facing === 'left' ? -1 : 1;
   }
 
   /**
@@ -415,6 +447,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.body.setAcceleration(0, 0);
     this.state = PlayerState.IDLE;
     this.lifeState = LifeState.ALIVE;
+    this.facing = 'right';
+    this.facingDir = 1;
+    this.setFlipX(false);
     this.isJumping = false;
     this.jumpCount = 0;
     this.jumpHoldTimer = 0;
@@ -577,9 +612,10 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     const spec = PlayerBullet.getWeaponSpec(weapon);
     this.attackCooldown = (spec.cooldownMs || 280) / 1000;
 
-    const dir = this.flipX ? -1 : 1;
-    const spawnX = this.x + (dir * 14);
-    const spawnY = this.y - 2;
+    // Single source of truth for projectile direction & muzzle positioning
+    const dir = this.getFacingDirection();
+    const spawnX = this.x + (dir * Player.MUZZLE_OFFSET_X);
+    const spawnY = this.y + Player.MUZZLE_OFFSET_Y;
 
     // Spawn projectile via GameScene
     if (this.scene && typeof this.scene.spawnPlayerBullet === 'function') {
@@ -588,38 +624,127 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
     // Shotgun fires 2 additional parallel horizontal pellets (straight horizontal spread)
     if (weapon === 'SHOTGUN' && this.scene && typeof this.scene.spawnPlayerBullet === 'function') {
-      const b2 = this.scene.spawnPlayerBullet(spawnX, spawnY - 6, dir, weapon);
-      if (b2 && b2.body) {
-        b2.body.setAllowGravity(false);
-        b2.setVelocity(dir * spec.speed, 0);
-      }
-      const b3 = this.scene.spawnPlayerBullet(spawnX, spawnY + 6, dir, weapon);
-      if (b3 && b3.body) {
-        b3.body.setAllowGravity(false);
-        b3.setVelocity(dir * spec.speed, 0);
-      }
+      this.scene.spawnPlayerBullet(spawnX, spawnY - 6, dir, weapon);
+      this.scene.spawnPlayerBullet(spawnX, spawnY + 6, dir, weapon);
     }
 
-    // Subtle gun recoil animation on character
-    this.triggerSquashAndStretch(0.92, 1.08);
+    // Physical gun recoil on character
+    this.triggerSquashAndStretch(0.84, 1.16);
+    if (this.body && this.body.velocity) {
+      this.body.velocity.x -= dir * 35;
+      this.body.velocity.x -= dir * 20;
+    }
 
-    // Audio SFX
+    // Heavy gun camera kick
+    if (this.scene && this.scene.cameras && this.scene.cameras.main) {
+      this.scene.cameras.main.shake(40, 0.0028);
+    }
+
+    // Audio SFX - explosive gunshot
     if (this.scene && this.scene.audioSystem) {
       this.scene.audioSystem.playSFX('PLAYER_FIRE');
     }
 
-    // Visual muzzle flash
-    const flash = this.scene.add.circle(spawnX, spawnY, 5, spec.glowColor, 0.9);
-    flash.setDepth(22);
-    this.scene.tweens.add({
-      targets: flash,
-      scale: 1.8,
-      alpha: 0,
-      duration: 80,
-      onComplete: () => flash.destroy()
-    });
+    // Gun VFX 1: Ejected brass shell casing popping out of the chamber
+    this.spawnGunEjectionFX(spawnX, spawnY, dir);
+
+    // Gun VFX 2: Fiery starburst muzzle blast, gunpowder smoke, and tracer flash
+    this.spawnMuzzleBlastFX(spawnX, spawnY, dir, spec);
 
     return true;
+  }
+
+  /**
+   * Ejects an authentic brass shell casing that arcs and spins out of the gun chamber
+   */
+  spawnGunEjectionFX(spawnX, spawnY, dir) {
+    if (!this.scene) return;
+    const ejectX = this.x - (dir * 2);
+    const ejectY = this.y - 4;
+    const shell = this.scene.add.sprite(ejectX, ejectY, 'gun_shell_casing');
+    shell.setDepth(21);
+    const vx = -dir * (65 + Math.random() * 45);
+    let vy = -(90 + Math.random() * 50);
+
+    const timer = this.scene.time.addEvent({
+      delay: 16,
+      repeat: 24,
+      callback: () => {
+        if (!shell || !shell.active) return;
+        shell.x += vx * 0.016;
+        shell.y += vy * 0.016;
+        vy += 450 * 0.016;
+        shell.angle += dir * 25;
+      }
+    });
+
+    this.scene.tweens.add({
+      targets: shell,
+      alpha: 0,
+      delay: 240,
+      duration: 160,
+      onComplete: () => {
+        timer.remove(false);
+        shell.destroy();
+      }
+    });
+  }
+
+  /**
+   * Spawns fiery gunpowder blast and billowing smoke puff
+   */
+  spawnMuzzleBlastFX(spawnX, spawnY, dir, spec) {
+    if (!this.scene) return;
+
+    // Fiery explosive starburst muzzle blast
+    const blast = this.scene.add.sprite(spawnX + (dir * 8), spawnY, 'gun_muzzle_blast');
+    blast.setDepth(22);
+    blast.setFlipX(dir < 0);
+    blast.setScale(1.2);
+    this.scene.tweens.add({
+      targets: blast,
+      scaleX: 1.8,
+      scaleY: 1.6,
+      alpha: 0,
+      duration: 65,
+      onComplete: () => blast.destroy()
+    });
+
+    // Billowing gunpowder smoke puffs
+    for (let p = 0; p < 2; p++) {
+      const smoke = this.scene.add.sprite(spawnX + (dir * (4 + p * 6)), spawnY + (Math.random() * 4 - 2), 'gun_smoke_puff');
+      smoke.setDepth(21);
+      smoke.setScale(0.5);
+      smoke.setAlpha(0.7);
+      this.scene.tweens.add({
+        targets: smoke,
+        x: smoke.x + (dir * (14 + Math.random() * 12)),
+        y: smoke.y - (10 + Math.random() * 12),
+        scale: 1.6 + Math.random() * 0.5,
+        alpha: 0,
+        duration: 280 + Math.random() * 80,
+        ease: 'Cubic.easeOut',
+        onComplete: () => smoke.destroy()
+      });
+    }
+
+    // High-speed horizontal laser muzzle flash beam
+    const flash = this.scene.add.circle(spawnX, spawnY, 6, spec.glowColor || 0xfacc15, 0.95);
+    flash.setDepth(22);
+    const flashBeam = this.scene.add.rectangle(spawnX + (dir * 10), spawnY, 20, 3, spec.glowColor || 0xfacc15, 0.95);
+    flashBeam.setDepth(22);
+
+    this.scene.tweens.add({
+      targets: [flash, flashBeam],
+      scaleX: 1.8,
+      scaleY: 1.4,
+      alpha: 0,
+      duration: 70,
+      onComplete: () => {
+        flash.destroy();
+        flashBeam.destroy();
+      }
+    });
   }
 
   /**

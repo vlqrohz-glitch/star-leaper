@@ -6,6 +6,151 @@ import { LEVEL_5_DATA } from './level5.js';
 import { LEVEL_6_DATA } from './level6.js';
 import { BOSS_CONFIGS } from '../entities/Boss.js';
 
+export const ZENITH_EPOCHS = Object.freeze({
+  1: {
+    epochId: 'greek',
+    name: 'Ancient Greece',
+    title: 'ZENITH RUINS • ANCIENT GREECE (PARTHENON)',
+    groundType: 'ground_ruins_greek',
+    platformType: 'platform_ruins_greek',
+    poiTexture: 'poi_greek_parthenon',
+    poiLabel: '[POI] ARCHON LEONIDAS • PARTHENON CITADEL',
+    poiColor: '#facc15',
+    scenery: [
+      { texture: 'scenery_greek_column', offsetX: 0.15, y: 418, depth: 7 },
+      { texture: 'scenery_spartan_shield', offsetX: 0.38, y: 418, depth: 9 },
+      { texture: 'scenery_greek_column', offsetX: 0.65, y: 220, depth: 7 }
+    ]
+  },
+  2: {
+    epochId: 'caveman',
+    name: 'Prehistoric Cavemen',
+    title: 'ZENITH RUINS • PREHISTORIC STONE AGE (CAVEMEN)',
+    groundType: 'ground_ruins_caveman',
+    platformType: 'platform_ruins_caveman',
+    poiTexture: 'poi_cave_den',
+    poiLabel: '[POI] CHIEF OGG • SABERTOOTH MEGALITH',
+    poiColor: '#fb923c',
+    scenery: [
+      { texture: 'scenery_cave_fire', offsetX: 0.18, y: 418, depth: 9 },
+      { texture: 'scenery_cave_fire', offsetX: 0.68, y: 250, depth: 9 }
+    ]
+  },
+  3: {
+    epochId: 'viking',
+    name: 'Norse Vikings',
+    title: 'ZENITH RUINS • NORSE VIKINGS (VALHALLA FJORD)',
+    groundType: 'ground_ruins_viking',
+    platformType: 'platform_ruins_viking',
+    poiTexture: 'poi_viking_longboat',
+    poiLabel: '[POI] JARL RAGNAR • VALHALLA FJORD',
+    poiColor: '#60a5fa',
+    scenery: [
+      { texture: 'scenery_viking_shield', offsetX: 0.16, y: 418, depth: 8 },
+      { texture: 'scenery_viking_shield', offsetX: 0.72, y: 240, depth: 8 }
+    ]
+  },
+  4: {
+    epochId: 'aztec',
+    name: 'Aztec Empire',
+    title: 'ZENITH RUINS • AZTEC EMPIRE (SUN PYRAMID)',
+    groundType: 'ground_ruins_aztec',
+    platformType: 'platform_ruins_aztec',
+    poiTexture: 'poi_aztec_pyramid',
+    poiLabel: '[POI] EMPEROR MONTEZUMA • SUN PYRAMID',
+    poiColor: '#06b6d4',
+    scenery: [
+      { texture: 'scenery_aztec_sundisk', offsetX: 0.20, y: 418, depth: 9 },
+      { texture: 'scenery_aztec_sundisk', offsetX: 0.62, y: 230, depth: 9 }
+    ]
+  },
+  5: {
+    epochId: 'victorian',
+    name: 'Victorian Era',
+    title: 'ZENITH RUINS • VICTORIAN ERA (STEAMPUNK LONDON)',
+    groundType: 'ground_ruins_victorian',
+    platformType: 'platform_ruins_victorian',
+    poiTexture: 'poi_victorian_clocktower',
+    poiLabel: '[POI] INVENTOR BABBAGE • STEAM FOUNDRY',
+    poiColor: '#d97706',
+    scenery: [
+      { texture: 'scenery_gas_lamp', offsetX: 0.15, y: 418, depth: 8 },
+      { texture: 'scenery_gas_lamp', offsetX: 0.48, y: 320, depth: 8 },
+      { texture: 'scenery_gas_lamp', offsetX: 0.78, y: 260, depth: 8 }
+    ]
+  },
+  6: {
+    epochId: 'ottoman',
+    name: 'Ottoman Empire',
+    title: 'ZENITH RUINS • OTTOMAN EMPIRE (TOPKAPI CITADEL)',
+    groundType: 'ground_ruins_ottoman',
+    platformType: 'platform_ruins_ottoman',
+    poiTexture: 'poi_ottoman_bazaar',
+    poiLabel: '[POI] SULTAN SULEIMAN • TOPKAPI CITADEL',
+    poiColor: '#0284c7',
+    scenery: [
+      { texture: 'scenery_ottoman_minaret', offsetX: 0.18, y: 418, depth: 7 },
+      { texture: 'scenery_ottoman_minaret', offsetX: 0.75, y: 240, depth: 7 }
+    ]
+  },
+  7: {
+    epochId: 'nomad',
+    name: 'Silk Road Nomads',
+    title: 'ZENITH RUINS • SILK ROAD NOMADS (STEPPE OASIS)',
+    groundType: 'ground_ruins_nomad',
+    platformType: 'platform_ruins_nomad',
+    poiTexture: 'poi_nomad_caravan',
+    poiLabel: '[POI] KHAN TEMÜJIN • STEPPE CARAVAN',
+    poiColor: '#f59e0b',
+    scenery: [
+      { texture: 'scenery_nomad_yurt', offsetX: 0.22, y: 418, depth: 8 },
+      { texture: 'scenery_nomad_yurt', offsetX: 0.70, y: 250, depth: 8 }
+    ]
+  },
+  8: {
+    epochId: 'egypt',
+    name: 'Ancient Egypt',
+    title: 'ZENITH RUINS • ANCIENT EGYPT (VALLEY OF PHARAOHS)',
+    groundType: 'ground_ruins_egypt',
+    platformType: 'platform_ruins_egypt',
+    poiTexture: 'poi_egypt_sphinx',
+    poiLabel: '[POI] PHARAOH RAMSES • VALLEY OF KINGS',
+    poiColor: '#facc15',
+    scenery: [
+      { texture: 'scenery_egypt_obelisk', offsetX: 0.18, y: 418, depth: 7 },
+      { texture: 'scenery_egypt_obelisk', offsetX: 0.74, y: 230, depth: 7 }
+    ]
+  },
+  9: {
+    epochId: 'roman',
+    name: 'Ancient Rome',
+    title: 'ZENITH RUINS • ANCIENT ROME (COLOSSEUM FORUM)',
+    groundType: 'ground_ruins_roman',
+    platformType: 'platform_ruins_roman',
+    poiTexture: 'poi_roman_colosseum',
+    poiLabel: '[POI] IMPERATOR CAESAR • FORUM AUGUSTUM',
+    poiColor: '#ef4444',
+    scenery: [
+      { texture: 'scenery_roman_aqueduct', offsetX: 0.18, y: 418, depth: 7 },
+      { texture: 'scenery_roman_aqueduct', offsetX: 0.70, y: 240, depth: 7 }
+    ]
+  },
+  10: {
+    epochId: 'chrono',
+    name: 'The Chrono Nexus',
+    title: 'ZENITH RUINS • THE CHRONO NEXUS (CONVERGENCE OF AGES)',
+    groundType: 'ground_ruins_chrono',
+    platformType: 'platform_ruins_chrono',
+    poiTexture: 'poi_chrono_nexus',
+    poiLabel: '[POI] CHRONO TITAN • CONVERGENCE OF AGES',
+    poiColor: '#c084fc',
+    scenery: [
+      { texture: 'scenery_temporal_portal', offsetX: 0.20, y: 418, depth: 8 },
+      { texture: 'scenery_temporal_portal', offsetX: 0.75, y: 230, depth: 8 }
+    ]
+  }
+});
+
 export const SECTOR_THEMES = Object.freeze({
   1: {
     key: 'frontier',
@@ -49,10 +194,10 @@ export const SECTOR_THEMES = Object.freeze({
   },
   5: {
     key: 'ruins',
-    name: 'Cosmic Ruins',
+    name: 'Ancient Zenith Ruins',
     sectorName: 'SECTOR OMEGA - ZENITH RUINS',
-    groundType: 'ground_ruins',
-    platformType: 'platform_ruins',
+    groundType: 'ground_ruins_greek',
+    platformType: 'platform_ruins_greek',
     primaryEnemy: 'NEBULA_WISP',
     secondaryEnemy: 'RIFT_HOPPER',
     powerUp: 'HYPER_CORE'
@@ -171,11 +316,21 @@ export function createSectorDecorations(sector = 1, worldWidth = 2400, subLevel 
   }
 
   if (sector === 5) {
-    return [
-      { x: 300, y: 418, texture: 'poi_ruins_vault', label: '[POI] ARCH-ARCHIVIST SOLON • CELESTIAL VAULT', labelColor: '#fde047', depth: 8 },
-      { x: Math.round(worldWidth * 0.65), y: 250, texture: 'poi_ruins_shrine', label: '[POI] AETHELGARD • TITAN SHRINE', labelColor: '#38bdf8', depth: 8 },
-      { x: 120, y: 402, texture: 'holo_sign' }
+    const epoch = ZENITH_EPOCHS[subLevel] || ZENITH_EPOCHS[1];
+    const decors = [
+      { x: 300, y: 418, texture: epoch.poiTexture, label: epoch.poiLabel, labelColor: epoch.poiColor, depth: 8 }
     ];
+    if (epoch.scenery) {
+      epoch.scenery.forEach(sc => {
+        decors.push({
+          x: Math.round(worldWidth * sc.offsetX),
+          y: sc.y,
+          texture: sc.texture,
+          depth: sc.depth || 7
+        });
+      });
+    }
+    return decors;
   }
 
   return [
@@ -194,16 +349,27 @@ export function createBossArenaData(sector = 1) {
   const theme = SECTOR_THEMES[sector] || SECTOR_THEMES[1];
   const bossMeta = BOSS_CONFIGS[sector] || BOSS_CONFIGS[1];
 
+  let groundType = theme.groundType;
+  let platformType = theme.platformType;
+  let arenaName = `${theme.sectorName} • [FINAL BOSS: ${bossMeta.name}]`;
+
+  if (sector === 5) {
+    const epoch = ZENITH_EPOCHS[10];
+    groundType = epoch.groundType;
+    platformType = epoch.platformType;
+    arenaName = epoch.title;
+  }
+
   return {
     id: `level_${sector}_10`,
     sectorIndex: sector,
     subLevel: 10,
     isBossLevel: true,
-    name: `${theme.sectorName} • [FINAL BOSS: ${bossMeta.name}]`,
+    name: arenaName,
     theme: {
       key: theme.key,
-      name: `${theme.name} - Boss Core`,
-      skyColor: 0x070914
+      name: (sector === 5) ? 'The Chrono Nexus' : `${theme.name} - Boss Core`,
+      skyColor: (sector === 5) ? 0x0284c7 : 0x070914
     },
     width: 1400,
     height: 450,
@@ -234,14 +400,14 @@ export function createBossArenaData(sector = 1) {
     // Arena Combat Platform Layout
     platforms: [
       // Main arena floor (ground stretch)
-      { x: 700, y: 434, width: 1400, height: 32, type: theme.groundType },
+      { x: 700, y: 434, width: 1400, height: 32, type: groundType },
 
       // Left vantage perch
-      { x: 220, y: 320, width: 130, height: 20, type: theme.platformType },
-      { x: 340, y: 240, width: 120, height: 20, type: theme.platformType },
+      { x: 220, y: 320, width: 130, height: 20, type: platformType },
+      { x: 340, y: 240, width: 120, height: 20, type: platformType },
 
       // Center high dodging platform
-      { x: 680, y: 210, width: 180, height: 20, type: theme.platformType },
+      { x: 680, y: 210, width: 180, height: 20, type: platformType },
 
       // Right vantage perches
       { x: 1020, y: 240, width: 120, height: 20, type: theme.platformType },
@@ -283,69 +449,24 @@ export function createSubLevelData(sector = 1, subLevel = 2) {
   const theme = SECTOR_THEMES[sector] || SECTOR_THEMES[1];
   const worldWidth = 2400 + (subLevel * 80);
 
-  // Progressive platform heights and stepped layouts
+  let groundType = theme.groundType;
+  let platformType = theme.platformType;
+  let levelTitle = `${theme.sectorName} • STAGE ${subLevel}/10`;
+  let themeName = theme.name;
+
+  if (sector === 5) {
+    const epoch = ZENITH_EPOCHS[subLevel] || ZENITH_EPOCHS[1];
+    groundType = epoch.groundType;
+    platformType = epoch.platformType;
+    levelTitle = epoch.title;
+    themeName = epoch.name;
+  }
+
+  // Platforms, Obstacles & Mechanics containers
   const platforms = [
     // Entrance runway
-    { x: 200, y: 434, width: 400, height: 32, type: theme.groundType }
+    { x: 190, y: 434, width: 380, height: 32, type: groundType }
   ];
-
-  // Mid-run platforms spaced across the world
-  const numSteps = 5 + Math.min(4, subLevel);
-  const stepWidth = Math.max(90, 150 - (subLevel * 6));
-  const spanStart = 480;
-  const spanEnd = worldWidth - 300;
-  const stepInterval = (spanEnd - spanStart) / numSteps;
-
-  for (let i = 0; i < numSteps; i++) {
-    const px = Math.round(spanStart + i * stepInterval);
-    // Varied platform heights between 200 and 380
-    const py = 360 - ((i % 3) * 60) + (Math.sin(i + subLevel) * 20);
-    platforms.push({
-      x: px,
-      y: Math.round(py),
-      width: stepWidth,
-      height: 20,
-      type: theme.platformType
-    });
-  }
-
-  // Final landing pad and goal beacon platform
-  platforms.push({
-    x: worldWidth - 140,
-    y: 350,
-    width: 200,
-    height: 24,
-    type: theme.platformType
-  });
-
-  // Collectibles (15 to 22 crystals)
-  const collectibles = [];
-  const crystalCount = 16 + (subLevel % 5);
-  for (let c = 0; c < crystalCount; c++) {
-    const cx = Math.round(200 + (c * (worldWidth - 400) / crystalCount));
-    const cy = Math.round(380 - ((c % 4) * 55));
-    collectibles.push({ x: cx, y: cy });
-  }
-
-  // Enemies (4 to 7 patrolling hostiles with health bars)
-  const enemies = [];
-  const enemyCount = 4 + Math.floor(subLevel / 2);
-  for (let e = 0; e < enemyCount; e++) {
-    const ex = Math.round(380 + (e * (worldWidth - 650) / enemyCount));
-    const ey = 390 - ((e % 3) * 60);
-    const enemyType = (e % 2 === 0) ? theme.primaryEnemy : theme.secondaryEnemy;
-    enemies.push({ x: ex, y: ey, type: enemyType });
-  }
-
-  // Power-Ups (1 or 2 per level)
-  const powerUps = [
-    { x: Math.round(worldWidth * 0.45), y: 220, type: theme.powerUp }
-  ];
-  if (subLevel >= 5) {
-    powerUps.push({ x: Math.round(worldWidth * 0.8), y: 240, type: 'AEGIS_CORE' });
-  }
-
-  // Sector mechanics
   const movingPlatforms = [];
   const fallingPlatforms = [];
   const gravityZones = [];
@@ -353,48 +474,259 @@ export function createSubLevelData(sector = 1, subLevel = 2) {
   const hazardZones = [];
   const energyGates = [];
 
-  if (sector === 2) {
-    movingPlatforms.push(
-      { x: Math.round(worldWidth * 0.35), y: 320, width: 96, height: 20, rangeX: 60, rangeY: 0, speed: 50 },
-      { x: Math.round(worldWidth * 0.7), y: 280, width: 96, height: 20, rangeX: 0, rangeY: 40, speed: 45 }
+  // Determine hazard texture based on sector theme
+  const hazardTex = (sector === 4) ? 'hazard_lava' : (sector === 6 ? 'cactus' : 'hazard_lava');
+
+  // Build completely distinct course geometry and obstacle profiles based on subLevel
+  if (subLevel === 2) {
+    // STAGE 2: "Staggered Steppes & Floating Shuttles"
+    platforms.push(
+      { x: 490, y: 370, width: 140, height: 20, type: platformType },
+      { x: 710, y: 310, width: 130, height: 20, type: platformType },
+      { x: 940, y: 250, width: 140, height: 20, type: platformType },
+      { x: 1220, y: 230, width: 220, height: 20, type: platformType },
+      { x: 1520, y: 290, width: 130, height: 20, type: platformType },
+      { x: 1760, y: 350, width: 140, height: 20, type: platformType },
+      { x: 2020, y: 370, width: 150, height: 20, type: platformType },
+      { x: worldWidth - 160, y: 350, width: 220, height: 24, type: platformType }
     );
-  } else if (sector === 3) {
+    movingPlatforms.push(
+      { x: 1070, y: 260, width: 92, height: 20, rangeX: 70, rangeY: 0, speed: 55 },
+      { x: 1370, y: 260, width: 92, height: 20, rangeX: 70, rangeY: 0, speed: 60 }
+    );
+  } else if (subLevel === 3) {
+    // STAGE 3: "Sky High Causeway & Gravitational Anomalies"
+    platforms.push(
+      { x: 450, y: 380, width: 110, height: 20, type: platformType },
+      { x: 670, y: 250, width: 120, height: 20, type: platformType },
+      { x: 960, y: 220, width: 140, height: 20, type: platformType },
+      { x: 1260, y: 200, width: 160, height: 20, type: platformType },
+      { x: 1560, y: 220, width: 140, height: 20, type: platformType },
+      { x: 1840, y: 260, width: 120, height: 20, type: platformType },
+      { x: 2080, y: 340, width: 130, height: 20, type: platformType },
+      { x: worldWidth - 160, y: 330, width: 200, height: 24, type: platformType }
+    );
     launchPads.push(
-      { x: 340, y: 412, force: -540 },
-      { x: Math.round(worldWidth * 0.6), y: 340, force: -560 }
+      { x: 450, y: 368, force: -560 },
+      { x: 2080, y: 328, force: -540 }
     );
     gravityZones.push(
-      { x: Math.round(worldWidth * 0.5), y: 200, width: 220, height: 160, gravityScale: 0.35 }
+      { x: 960, y: 180, width: 220, height: 160, gravityScale: 0.35 },
+      { x: 1560, y: 180, width: 220, height: 160, gravityScale: 0.35 }
     );
-  } else if (sector === 4) {
+  } else if (subLevel === 4) {
+    // STAGE 4: "Crumbling Pillars & Hazard Chasms"
+    platforms.push(
+      { x: 500, y: 370, width: 110, height: 20, type: platformType },
+      { x: 740, y: 330, width: 110, height: 20, type: platformType },
+      { x: 1150, y: 280, width: 120, height: 20, type: platformType },
+      { x: 1540, y: 300, width: 120, height: 20, type: platformType },
+      { x: 1940, y: 350, width: 130, height: 20, type: platformType },
+      { x: worldWidth - 160, y: 340, width: 200, height: 24, type: platformType }
+    );
     fallingPlatforms.push(
-      { x: Math.round(worldWidth * 0.3), y: 310, width: 96, height: 20, delay: 350, respawnDelay: 2800 },
-      { x: Math.round(worldWidth * 0.65), y: 290, width: 96, height: 20, delay: 350, respawnDelay: 2800 }
+      { x: 620, y: 350, width: 88, height: 20, delay: 320, respawnDelay: 2500 },
+      { x: 940, y: 300, width: 90, height: 20, delay: 300, respawnDelay: 2500 },
+      { x: 1340, y: 290, width: 90, height: 20, delay: 300, respawnDelay: 2500 },
+      { x: 1740, y: 320, width: 90, height: 20, delay: 320, respawnDelay: 2500 }
     );
     hazardZones.push(
-      { x: Math.round(worldWidth * 0.48), y: 440, width: 240, height: 24, texture: 'hazard_lava' }
+      { x: 800, y: 442, width: 320, height: 24, texture: hazardTex },
+      { x: 1480, y: 442, width: 340, height: 24, texture: hazardTex }
     );
-  } else if (sector === 5) {
+  } else if (subLevel === 5) {
+    // STAGE 5: "Zigzag Laser Citadel & Energy Barricades"
+    platforms.push(
+      { x: 480, y: 390, width: 180, height: 20, type: platformType },
+      { x: 770, y: 390, width: 180, height: 20, type: platformType },
+      { x: 1080, y: 300, width: 200, height: 20, type: platformType },
+      { x: 1400, y: 300, width: 200, height: 20, type: platformType },
+      { x: 1720, y: 220, width: 180, height: 20, type: platformType },
+      { x: 2020, y: 220, width: 180, height: 20, type: platformType },
+      { x: 2320, y: 310, width: 140, height: 20, type: platformType },
+      { x: worldWidth - 150, y: 340, width: 200, height: 24, type: platformType }
+    );
     energyGates.push(
-      { x: Math.round(worldWidth * 0.4), y: 290, activeTime: 2000, inactiveTime: 1800, initialActive: true },
-      { x: Math.round(worldWidth * 0.72), y: 270, activeTime: 1800, inactiveTime: 1800, initialActive: false }
+      { x: 620, y: 330, activeTime: 1800, inactiveTime: 1600, initialActive: true },
+      { x: 1240, y: 240, activeTime: 1600, inactiveTime: 1600, initialActive: false },
+      { x: 1860, y: 160, activeTime: 1900, inactiveTime: 1500, initialActive: true }
     );
-  } else if (sector === 6) {
+  } else if (subLevel === 6) {
+    // STAGE 6: "The Canyon Mesa & Outlaw Ambush"
+    platforms.push(
+      { x: 460, y: 410, width: 170, height: 24, type: platformType },
+      { x: 720, y: 250, width: 130, height: 20, type: platformType },
+      { x: 980, y: 340, width: 160, height: 20, type: platformType },
+      { x: 1260, y: 240, width: 140, height: 20, type: platformType },
+      { x: 1560, y: 410, width: 180, height: 24, type: platformType },
+      { x: 1860, y: 280, width: 150, height: 20, type: platformType },
+      { x: 2180, y: 360, width: 160, height: 20, type: platformType },
+      { x: worldWidth - 160, y: 340, width: 220, height: 24, type: platformType }
+    );
+    movingPlatforms.push(
+      { x: 1120, y: 290, width: 90, height: 20, rangeX: 65, rangeY: 0, speed: 52 }
+    );
     hazardZones.push(
-      { x: Math.round(worldWidth * 0.35), y: 430, width: 36, height: 24, type: 'cactus' },
-      { x: Math.round(worldWidth * 0.68), y: 430, width: 36, height: 24, type: 'cactus' }
+      { x: 460, y: 396, width: 34, height: 20, type: 'cactus', texture: 'scenery_cactus_small' },
+      { x: 1560, y: 396, width: 34, height: 20, type: 'cactus', texture: 'scenery_cactus_small' }
     );
+  } else if (subLevel === 7) {
+    // STAGE 7: "Synchronized Elevators & Crumbling Bridges"
+    platforms.push(
+      { x: 500, y: 380, width: 120, height: 20, type: platformType },
+      { x: 840, y: 210, width: 150, height: 20, type: platformType },
+      { x: 1120, y: 370, width: 130, height: 20, type: platformType },
+      { x: 1360, y: 190, width: 150, height: 20, type: platformType },
+      { x: 1600, y: 370, width: 130, height: 20, type: platformType },
+      { x: 1860, y: 210, width: 150, height: 20, type: platformType },
+      { x: 2140, y: 330, width: 140, height: 20, type: platformType },
+      { x: worldWidth - 150, y: 320, width: 200, height: 24, type: platformType }
+    );
+    movingPlatforms.push(
+      { x: 670, y: 300, width: 88, height: 20, rangeX: 0, rangeY: 75, speed: 55 },
+      { x: 1480, y: 290, width: 88, height: 20, rangeX: 0, rangeY: 75, speed: 55 }
+    );
+    fallingPlatforms.push(
+      { x: 980, y: 280, width: 86, height: 20, delay: 300, respawnDelay: 2400 },
+      { x: 1720, y: 280, width: 86, height: 20, delay: 300, respawnDelay: 2400 }
+    );
+    launchPads.push(
+      { x: 1120, y: 358, force: -580 }
+    );
+    hazardZones.push(
+      { x: 1360, y: 442, width: 320, height: 24, texture: hazardTex }
+    );
+  } else if (subLevel === 8) {
+    // STAGE 8: "Temporal Inversion & High-Voltage Spire"
+    platforms.push(
+      { x: 480, y: 380, width: 120, height: 20, type: platformType },
+      { x: 720, y: 310, width: 110, height: 20, type: platformType },
+      { x: 960, y: 240, width: 110, height: 20, type: platformType },
+      { x: 1250, y: 160, width: 180, height: 20, type: platformType }, // High Apex
+      { x: 1540, y: 240, width: 110, height: 20, type: platformType },
+      { x: 1780, y: 310, width: 110, height: 20, type: platformType },
+      { x: 2060, y: 370, width: 130, height: 20, type: platformType },
+      { x: worldWidth - 150, y: 340, width: 200, height: 24, type: platformType }
+    );
+    energyGates.push(
+      { x: 720, y: 250, activeTime: 1600, inactiveTime: 1500, initialActive: true },
+      { x: 1780, y: 250, activeTime: 1500, inactiveTime: 1600, initialActive: false }
+    );
+    gravityZones.push(
+      { x: 1250, y: 130, width: 260, height: 180, gravityScale: 0.3 }
+    );
+    fallingPlatforms.push(
+      { x: 840, y: 270, width: 80, height: 20, delay: 280, respawnDelay: 2200 },
+      { x: 1660, y: 270, width: 80, height: 20, delay: 280, respawnDelay: 2200 }
+    );
+  } else {
+    // STAGE 9: "Citadel Approach - The Ultimate Gauntlet (3200px Marathon)"
+    platforms.push(
+      { x: 460, y: 390, width: 130, height: 20, type: platformType },
+      { x: 700, y: 340, width: 120, height: 20, type: platformType },
+      { x: 990, y: 280, width: 130, height: 20, type: platformType },
+      { x: 1320, y: 220, width: 140, height: 20, type: platformType },
+      { x: 1640, y: 310, width: 130, height: 20, type: platformType },
+      { x: 1980, y: 220, width: 140, height: 20, type: platformType },
+      { x: 2320, y: 330, width: 130, height: 20, type: platformType },
+      { x: 2660, y: 250, width: 130, height: 20, type: platformType },
+      { x: worldWidth - 160, y: 330, width: 220, height: 24, type: platformType }
+    );
+    movingPlatforms.push(
+      { x: 840, y: 310, width: 90, height: 20, rangeX: 70, rangeY: 0, speed: 60 },
+      { x: 1480, y: 270, width: 90, height: 20, rangeX: 0, rangeY: 65, speed: 52 },
+      { x: 2160, y: 270, width: 90, height: 20, rangeX: 75, rangeY: 0, speed: 65 }
+    );
+    fallingPlatforms.push(
+      { x: 1150, y: 290, width: 84, height: 20, delay: 280, respawnDelay: 2100 },
+      { x: 1810, y: 270, width: 84, height: 20, delay: 280, respawnDelay: 2100 },
+      { x: 2490, y: 300, width: 84, height: 20, delay: 280, respawnDelay: 2100 }
+    );
+    launchPads.push(
+      { x: 700, y: 328, force: -580 },
+      { x: 2320, y: 318, force: -580 }
+    );
+    hazardZones.push(
+      { x: 1150, y: 442, width: 340, height: 24, texture: hazardTex },
+      { x: 2490, y: 442, width: 340, height: 24, texture: hazardTex }
+    );
+    energyGates.push(
+      { x: 990, y: 210, activeTime: 1600, inactiveTime: 1400, initialActive: true },
+      { x: 1980, y: 150, activeTime: 1400, inactiveTime: 1500, initialActive: false }
+    );
+  }
+
+  // Collectibles placed where the player is trying to go to:
+  // 1. Runway start line leading into the sector
+  // 2. Walkable surfaces atop platforms
+  // 3. Jump arcs connecting consecutive platform ledges
+  // 4. Approach leading into the goal beacon
+  const collectibles = [];
+
+  // Runway introduction crystals (player running start)
+  collectibles.push({ x: 200, y: 390 });
+  collectibles.push({ x: 320, y: 380 });
+
+  // Crystals atop platforms and in the jump arcs between them
+  for (let i = 0; i < platforms.length; i++) {
+    const cur = platforms[i];
+    if (i > 0) {
+      collectibles.push({
+        x: cur.x,
+        y: cur.y - Math.round(cur.height / 2) - 30
+      });
+
+      if (cur.width >= 120 && i < platforms.length - 1) {
+        collectibles.push({
+          x: cur.x + Math.round(cur.width * 0.28),
+          y: cur.y - Math.round(cur.height / 2) - 30
+        });
+      }
+    }
+
+    // Jump arc connecting current platform to next platform
+    if (i >= 1 && i < platforms.length - 1) {
+      const next = platforms[i + 1];
+      const midX = Math.round((cur.x + next.x) / 2);
+      const apexY = Math.round(Math.min(cur.y, next.y) - 45);
+      collectibles.push({ x: midX, y: apexY });
+    }
+  }
+
+  // Final ascent directly into the Warp Gate / Goal Beacon
+  const goalPlat = platforms[platforms.length - 1];
+  if (goalPlat) {
+    collectibles.push({ x: goalPlat.x - 30, y: goalPlat.y - 32 });
+    collectibles.push({ x: goalPlat.x + 20, y: goalPlat.y - 55 });
+  }
+
+  // Enemies (4 to 8 patrolling hostiles with health bars)
+  const enemies = [];
+  const enemyCount = 4 + Math.floor(subLevel / 2);
+  for (let e = 0; e < enemyCount; e++) {
+    const ex = Math.round(420 + (e * (worldWidth - 720) / enemyCount));
+    const ey = 390 - ((e % 3) * 60);
+    const enemyType = (e % 2 === 0) ? theme.primaryEnemy : theme.secondaryEnemy;
+    enemies.push({ x: ex, y: ey, type: enemyType });
+  }
+
+  // Power-Ups (1 or 2 per level)
+  const powerUps = [
+    { x: Math.round(worldWidth * 0.45), y: 210, type: theme.powerUp }
+  ];
+  if (subLevel >= 5) {
+    powerUps.push({ x: Math.round(worldWidth * 0.78), y: 230, type: 'AEGIS_CORE' });
   }
 
   return {
     id: `level_${sector}_${subLevel}`,
     sectorIndex: sector,
     subLevel,
-    name: `${theme.sectorName} • STAGE ${subLevel}/10`,
+    name: levelTitle,
     theme: {
       key: theme.key,
-      name: theme.name,
-      skyColor: 0x090d1a
+      name: themeName,
+      skyColor: (sector === 5) ? 0x0284c7 : 0x090d1a
     },
     width: worldWidth,
     height: 450,

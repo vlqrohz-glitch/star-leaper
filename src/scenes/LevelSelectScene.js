@@ -81,6 +81,9 @@ export class LevelSelectScene extends Phaser.Scene {
   }
 
   create() {
+    if (typeof window !== 'undefined' && window.syncActiveTabWithScene) {
+      window.syncActiveTabWithScene('LevelSelectScene');
+    }
     const w = this.cameras.main.width;
     const h = this.cameras.main.height;
 
@@ -108,18 +111,19 @@ export class LevelSelectScene extends Phaser.Scene {
     backBtn.setInteractive({ useHandCursor: true });
     backBtn.on('pointerdown', () => this.scene.start('GameScene'));
 
-    this.add.text(w / 2, 52, `OPERATIVE ASSIGNED: [${this.characterId}]`, {
+    // Subtitle
+    this.add.text(w / 2, 48, 'ALL 6 SECTORS & 10 STAGES UNLOCKED • SELECT COURSE OR BATTLE FINAL BOSS', {
       fontFamily: UI_CONFIG.FONT_FAMILY,
-      fontSize: '9px',
+      fontSize: '8px',
       color: '#ffdd44'
     }).setOrigin(0.5);
 
     // List of 6 Level Rows
     this.rows = [];
-    const rowW = 600;
-    const rowH = 40;
-    const startY = 82;
-    const spacingY = 48;
+    const rowW = 620;
+    const rowH = 34;
+    const startY = 74;
+    const spacingY = 38;
 
     LEVEL_CATALOG.forEach((lvl, idx) => {
       const cy = startY + idx * spacingY;
@@ -127,25 +131,25 @@ export class LevelSelectScene extends Phaser.Scene {
 
       // Row panel box
       const box = this.add.rectangle(0, 0, rowW, rowH, 0x0f172a, 0.9);
-      box.setStrokeStyle(2, 0x334155, 0.8);
+      box.setStrokeStyle(1.5, 0x334155, 0.8);
 
       // Level number badge [1], [2], etc.
-      const numText = this.add.text(-260, 0, `[${lvl.index}]`, {
+      const numText = this.add.text(-270, 0, `[SEC ${lvl.index}]`, {
         fontFamily: UI_CONFIG.FONT_FAMILY,
-        fontSize: '12px',
+        fontSize: '9.5px',
         color: lvl.colorHex
       }).setOrigin(0.5);
 
       // Name & Theme
-      const nameText = this.add.text(-220, -8, lvl.name, {
+      const nameText = this.add.text(-220, -6, lvl.name, {
         fontFamily: UI_CONFIG.FONT_FAMILY,
-        fontSize: '11px',
+        fontSize: '10.5px',
         color: '#ffffff'
       }).setOrigin(0, 0.5);
 
-      const themeText = this.add.text(-220, 10, lvl.theme, {
+      const themeText = this.add.text(-220, 8, lvl.theme, {
         fontFamily: UI_CONFIG.BODY_FONT_FAMILY,
-        fontSize: '11px',
+        fontSize: '10px',
         color: '#94a3b8'
       }).setOrigin(0, 0.5);
 
@@ -164,28 +168,28 @@ export class LevelSelectScene extends Phaser.Scene {
         starColor = '#00f0ff';
       }
 
-      const starsText = this.add.text(15, 0, starGlyph, {
+      const starsText = this.add.text(25, 0, starGlyph, {
         fontFamily: UI_CONFIG.FONT_FAMILY,
-        fontSize: '12px',
+        fontSize: '11px',
         color: starColor
       }).setOrigin(0.5);
 
       // Difficulty Badge
-      const diffText = this.add.text(130, -8, lvl.difficulty, {
+      const diffText = this.add.text(140, -6, lvl.difficulty, {
         fontFamily: UI_CONFIG.FONT_FAMILY,
-        fontSize: '8px',
+        fontSize: '7.5px',
         color: lvl.colorHex
       }).setOrigin(0, 0.5);
 
       // Mechanics summary
-      const mechText = this.add.text(130, 10, lvl.mechanics, {
+      const mechText = this.add.text(140, 8, lvl.mechanics, {
         fontFamily: UI_CONFIG.BODY_FONT_FAMILY,
-        fontSize: '10px',
+        fontSize: '9.5px',
         color: '#64748b'
       }).setOrigin(0, 0.5);
 
       // Interactive Pointer Tag
-      const selectTag = this.add.text(265, 0, idx === this.currentIndex ? '▶' : '', {
+      const selectTag = this.add.text(275, 0, idx === this.currentIndex ? '▶' : '', {
         fontFamily: UI_CONFIG.FONT_FAMILY,
         fontSize: '12px',
         color: '#ffdd44'
@@ -198,9 +202,14 @@ export class LevelSelectScene extends Phaser.Scene {
 
       box.setInteractive({ useHandCursor: true });
       box.on('pointerdown', () => {
-        this.currentIndex = idx;
-        this.updateRowHighlight();
-        this.launchLevel();
+        if (this.currentIndex === idx) {
+          // Double click launches mission
+          this.launchLevel();
+        } else {
+          this.currentIndex = idx;
+          this.updateRowHighlight();
+          this.updateLaunchButton();
+        }
       });
 
       this.rows.push(rowContainer);
@@ -210,25 +219,25 @@ export class LevelSelectScene extends Phaser.Scene {
 
     // 10 Sublevel Selector Chips (Stages 1 - 9 and Stage 10: FINAL BOSS)
     this.subLevelChips = [];
-    const chipContainer = this.add.container(w / 2, 376);
-    this.add.text(w / 2 - 275, 376, 'STAGE:', {
+    const chipContainer = this.add.container(w / 2, 318);
+    this.add.text(w / 2 - 290, 318, 'STAGE:', {
       fontFamily: UI_CONFIG.FONT_FAMILY,
-      fontSize: '9px',
+      fontSize: '8.5px',
       color: '#94a3b8'
     }).setOrigin(0.5);
 
-    const chipStartX = -225;
-    const chipSpacingX = 42;
+    const chipStartX = -245;
+    const chipSpacingX = 39;
     for (let s = 1; s <= 10; s++) {
       const isBoss = (s === 10);
-      const cx = isBoss ? chipStartX + (s - 1) * chipSpacingX + 22 : chipStartX + (s - 1) * chipSpacingX;
-      const chipW = isBoss ? 76 : 34;
+      const cx = isBoss ? chipStartX + (s - 1) * chipSpacingX + 38 : chipStartX + (s - 1) * chipSpacingX;
+      const chipW = isBoss ? 104 : 32;
       const chipH = 20;
 
       const chipBg = this.add.rectangle(cx, 0, chipW, chipH, 0x0f172a, 0.9);
       chipBg.setStrokeStyle(1.5, isBoss ? 0xef4444 : 0x334155, 0.9);
 
-      const label = isBoss ? '10: BOSS ⚔️' : `[${s}]`;
+      const label = isBoss ? '10: BOSS ⚔️ 3K HP' : `[${s}]`;
       const chipText = this.add.text(cx, 0, label, {
         fontFamily: UI_CONFIG.FONT_FAMILY,
         fontSize: isBoss ? '7px' : '8px',
@@ -239,6 +248,7 @@ export class LevelSelectScene extends Phaser.Scene {
       chipBg.on('pointerdown', () => {
         this.selectedSubLevel = s;
         this.updateSubLevelHighlight();
+        this.updateLaunchButton();
       });
 
       chipContainer.add([chipBg, chipText]);
@@ -247,10 +257,50 @@ export class LevelSelectScene extends Phaser.Scene {
 
     this.updateSubLevelHighlight();
 
+    // Large Launch Mission Button
+    this.launchBtn = this.add.rectangle(w / 2, 362, 460, 32, 0x0284c7, 0.95);
+    this.launchBtn.setStrokeStyle(2, 0x00f0ff, 1);
+    this.launchBtnText = this.add.text(w / 2, 362, '🚀 LAUNCH MISSION ▶', {
+      fontFamily: UI_CONFIG.FONT_FAMILY,
+      fontSize: '10px',
+      color: '#ffffff',
+      stroke: '#000000',
+      strokeThickness: 3
+    }).setOrigin(0.5);
+
+    this.launchBtn.setInteractive({ useHandCursor: true });
+    this.launchBtn.on('pointerover', () => {
+      this.launchBtn.setScale(1.03);
+      this.launchBtnText.setScale(1.03);
+    });
+    this.launchBtn.on('pointerout', () => {
+      this.launchBtn.setScale(1.0);
+      this.launchBtnText.setScale(1.0);
+    });
+    this.launchBtn.on('pointerdown', () => this.launchLevel());
+
+    // Quick Boss Mode Button
+    this.bossShortcutBtn = this.add.rectangle(w / 2 + 285, 362, 100, 32, 0x7f1d1d, 0.95);
+    this.bossShortcutBtn.setStrokeStyle(1.5, 0xfacc15, 1);
+    const bossBtnText = this.add.text(w / 2 + 285, 362, '⚔️ BOSS (3K HP)', {
+      fontFamily: UI_CONFIG.FONT_FAMILY,
+      fontSize: '7.5px',
+      color: '#facc15'
+    }).setOrigin(0.5);
+    this.bossShortcutBtn.setInteractive({ useHandCursor: true });
+    this.bossShortcutBtn.on('pointerdown', () => {
+      this.selectedSubLevel = 10;
+      this.updateSubLevelHighlight();
+      this.updateLaunchButton();
+      this.launchLevel();
+    });
+
+    this.updateLaunchButton();
+
     // Bottom Navigation Help
-    this.add.text(w / 2, 412, '[↑/↓] Sector  •  [←/→] Stage (1-10)  •  [ENTER] Launch  •  [ESC] Back', {
+    this.add.text(w / 2, 412, '[↑/↓] Sector  •  [←/→] Stage (1-10)  •  [ENTER/SPACE] Launch  •  [ESC] Back', {
       fontFamily: UI_CONFIG.BODY_FONT_FAMILY,
-      fontSize: '12px',
+      fontSize: '11px',
       color: '#64748b'
     }).setOrigin(0.5);
 
@@ -272,7 +322,7 @@ export class LevelSelectScene extends Phaser.Scene {
       this.input.keyboard.on(`keydown-${i}`, () => {
         this.currentIndex = i - 1;
         this.updateRowHighlight();
-        this.launchLevel();
+        this.updateLaunchButton();
       });
     }
   }
@@ -280,11 +330,31 @@ export class LevelSelectScene extends Phaser.Scene {
   moveSelection(delta) {
     this.currentIndex = (this.currentIndex + delta + LEVEL_CATALOG.length) % LEVEL_CATALOG.length;
     this.updateRowHighlight();
+    this.updateLaunchButton();
   }
 
   moveSubLevel(delta) {
     this.selectedSubLevel = ((this.selectedSubLevel - 1 + delta + 10) % 10) + 1;
     this.updateSubLevelHighlight();
+    this.updateLaunchButton();
+  }
+
+  updateLaunchButton() {
+    if (!this.launchBtnText || !this.launchBtn) return;
+    const curLevel = LEVEL_CATALOG[this.currentIndex];
+    const isBoss = (this.selectedSubLevel === 10);
+
+    if (isBoss) {
+      this.launchBtn.setFillStyle(0x7f1d1d, 1);
+      this.launchBtn.setStrokeStyle(2, 0xfacc15, 1);
+      this.launchBtnText.setText(`⚔️ LAUNCH FINAL BOSS: SEC ${curLevel.index} • STAGE 10 (3000 HP) ⚔️`);
+      this.launchBtnText.setColor('#facc15');
+    } else {
+      this.launchBtn.setFillStyle(0x0284c7, 0.95);
+      this.launchBtn.setStrokeStyle(2, 0x00f0ff, 1);
+      this.launchBtnText.setText(`🚀 LAUNCH MISSION: SEC ${curLevel.index} [${curLevel.name}] • STAGE ${this.selectedSubLevel} ▶`);
+      this.launchBtnText.setColor('#ffffff');
+    }
   }
 
   updateSubLevelHighlight() {
@@ -331,7 +401,8 @@ export class LevelSelectScene extends Phaser.Scene {
       levelIndex: selectedLevel.index,
       subLevel: this.selectedSubLevel || 1,
       levelId: selectedLevel.id,
-      characterId: this.characterId
+      characterId: this.characterId,
+      skipTitle: true
     });
   }
 

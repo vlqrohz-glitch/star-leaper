@@ -49,7 +49,9 @@ export const AUDIO_KEYS = Object.freeze({
   GAME_OVER: 'game_over',
   SHOP_BUY: 'shop_buy',
   SHOP_EQUIP: 'shop_equip',
-  SHOP_ERROR: 'shop_error'
+  SHOP_ERROR: 'shop_error',
+  PLAYER_FIRE: 'player_fire',
+  ENEMY_HIT: 'enemy_hit'
 });
 
 /**

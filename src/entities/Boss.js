@@ -8,13 +8,13 @@ export const BOSS_CONFIGS = Object.freeze({
     name: 'ALPHA DREADNOUGHT',
     title: 'SECTOR COMMAND MECH',
     texture: 'boss_dreadnought',
-    health: 150,
-    speed: 50,
+    health: 3000,
+    speed: 52,
     attackCooldown: 2200,
     projectileSpeed: 220,
-    score: 5000,
-    width: 46,
-    height: 40,
+    score: 15000,
+    width: 48,
+    height: 44,
     colorHex: '#00f0ff',
     colorNum: 0x00f0ff
   },
@@ -23,13 +23,13 @@ export const BOSS_CONFIGS = Object.freeze({
     name: 'ORBITAL BEHEMOTH',
     title: 'STATION DEFENSE AI CORE',
     texture: 'boss_orbital_behemoth',
-    health: 180,
+    health: 3000,
     speed: 55,
     attackCooldown: 2000,
     projectileSpeed: 230,
-    score: 5000,
-    width: 46,
-    height: 40,
+    score: 15000,
+    width: 48,
+    height: 44,
     colorHex: '#38bdf8',
     colorNum: 0x38bdf8
   },
@@ -38,13 +38,13 @@ export const BOSS_CONFIGS = Object.freeze({
     name: 'VOID LEVIATHAN',
     title: 'COSMIC RIFT APEX',
     texture: 'boss_void_leviathan',
-    health: 200,
-    speed: 50,
+    health: 3000,
+    speed: 52,
     attackCooldown: 1900,
     projectileSpeed: 240,
-    score: 5000,
-    width: 48,
-    height: 40,
+    score: 15000,
+    width: 50,
+    height: 44,
     colorHex: '#c084fc',
     colorNum: 0xc084fc
   },
@@ -53,13 +53,13 @@ export const BOSS_CONFIGS = Object.freeze({
     name: 'MAGMA COLOSSUS',
     title: 'VOLCANIC CORE TITAN',
     texture: 'boss_magma_colossus',
-    health: 220,
-    speed: 45,
+    health: 3000,
+    speed: 48,
     attackCooldown: 2100,
     projectileSpeed: 210,
-    score: 5000,
-    width: 48,
-    height: 44,
+    score: 15000,
+    width: 52,
+    height: 46,
     colorHex: '#f97316',
     colorNum: 0xf97316
   },
@@ -68,28 +68,28 @@ export const BOSS_CONFIGS = Object.freeze({
     name: 'ZENITH SOVEREIGN',
     title: 'ANCIENT WARP EMPEROR',
     texture: 'boss_zenith_overlord',
-    health: 250,
+    health: 3000,
     speed: 60,
     attackCooldown: 1800,
     projectileSpeed: 250,
-    score: 5000,
-    width: 46,
-    height: 44,
+    score: 20000,
+    width: 50,
+    height: 46,
     colorHex: '#facc15',
     colorNum: 0xfacc15
   },
   6: {
     id: 'OUTLAW_KING',
-    name: 'EL BANDIDO SUPREMO',
-    title: 'CYBER DYNAMITE OVERLORD',
+    name: 'EL BANDIDO SUPREMO (FINAL BOSS)',
+    title: 'CYBER TITAN OVERLORD',
     texture: 'boss_outlaw_king',
-    health: 300,
+    health: 3000,
     speed: 65,
     attackCooldown: 1600,
     projectileSpeed: 260,
-    score: 5000,
-    width: 44,
-    height: 44,
+    score: 25000,
+    width: 52,
+    height: 48,
     colorHex: '#eab308',
     colorNum: 0xeab308
   }
@@ -209,7 +209,7 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
   }
 
   /**
-   * Renders compact overhead health bar (36px wide, shorter than player's 48px bar)
+   * Renders overhead boss health bar with colored gradient fill
    */
   renderHealthBar() {
     if (!this.healthBar) return;
@@ -218,14 +218,14 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
     if (this.state === 'DEFEATED' || !this.visible) return;
 
     const barW = 36;
-    const barH = 4;
+    const barH = 5;
     const offX = -barW / 2;
-    const offY = -(this.config.height / 2 + 8);
+    const offY = -(this.config.height / 2 + 10);
 
     // Frame
-    this.healthBar.fillStyle(0x000000, 0.8);
+    this.healthBar.fillStyle(0x000000, 0.85);
     this.healthBar.fillRect(offX - 1, offY - 1, barW + 2, barH + 2);
-    this.healthBar.fillStyle(0x0f172a, 0.9);
+    this.healthBar.fillStyle(0x0f172a, 0.95);
     this.healthBar.fillRect(offX, offY, barW, barH);
 
     // Fill
@@ -244,10 +244,13 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
     }
   }
 
-  takeDamage(amount = 10) {
+  takeDamage(amount = 50) {
     if (this.state === 'DEFEATED') return 0;
 
-    this.currentHealth = Math.max(0, this.currentHealth - amount);
+    // Enforce user requirement: damage received by the boss is strictly 50 - 200 health
+    const damageDealt = Phaser.Math.Clamp(Math.round(amount), 50, 200);
+    this.currentHealth = Math.max(0, this.currentHealth - damageDealt);
+    this.lastDamageTaken = damageDealt;
 
     // Visual damage reaction
     this.setTint(0xffffff);
@@ -273,7 +276,7 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
       this.defeat();
     }
 
-    return this.currentHealth;
+    return damageDealt;
   }
 
   triggerEnrage() {

@@ -29,13 +29,10 @@ export class PlayerBullet extends Phaser.Physics.Arcade.Sprite {
     this.aoeRadius = spec.aoeRadius || 0;
 
     this.setSize(spec.width, spec.height);
-    this.setFlipX(this.dir < 0);
     this.setDepth(18);
 
-    // All weapons shoot bullets straight horizontally towards enemies without vertical downward gravity arcing
-    this.body.setAllowGravity(false);
-    this.body.setGravityY(0);
-    this.setVelocity(this.dir * this.speed, 0);
+    // Initialize horizontal physics without downward gravity arcing
+    this.initPhysics(this.dir);
 
     // Projectile trail glow
     this.createTrailEffect(spec.glowColor);
@@ -49,22 +46,23 @@ export class PlayerBullet extends Phaser.Physics.Arcade.Sprite {
   static getTextureForWeapon(weaponType) {
     switch (weaponType) {
       case 'PLASMA_BLASTER':
-        return 'player_plasma';
+        return 'laser_beam_cyan';
       case 'PHOTON_RIFLE':
-        return 'player_photon';
+        return 'laser_beam_violet';
       case 'DYNAMITE_LAUNCHER':
       case 'CLUSTER_BOMB':
-        return 'player_dynamite';
+        return 'laser_beam_crimson';
       case 'SHOTGUN':
-        return 'player_scatter';
+        return 'laser_beam_amber';
       case 'AEGIS_BLASTER':
-        return 'player_plasma';
+        return 'laser_beam_cyan';
       case 'CHRONO_WARP':
+        return 'laser_beam_violet';
       case 'HYPER_LASER':
-        return 'player_photon';
+        return 'laser_beam_emerald';
       case 'REVOLVER':
       default:
-        return 'player_bullet';
+        return 'laser_beam_gold';
     }
   }
 
@@ -72,106 +70,123 @@ export class PlayerBullet extends Phaser.Physics.Arcade.Sprite {
     switch (weaponType) {
       case 'PLASMA_BLASTER':
         return {
-          speed: 420,
+          speed: 750,
           damage: 12,
-          width: 14,
-          height: 8,
-          lifespanMs: 1800,
+          width: 38,
+          height: 6,
+          lifespanMs: 1400,
           glowColor: 0x00f0ff,
           hasArcGravity: false,
-          cooldownMs: 200
+          cooldownMs: 180
         };
       case 'PHOTON_RIFLE':
         return {
-          speed: 560,
+          speed: 860,
           damage: 28,
-          width: 18,
-          height: 5,
-          lifespanMs: 1600,
+          width: 42,
+          height: 6,
+          lifespanMs: 1300,
           glowColor: 0xc084fc,
           hasArcGravity: false,
-          cooldownMs: 300
+          cooldownMs: 240
         };
       case 'DYNAMITE_LAUNCHER':
         return {
-          speed: 320,
+          speed: 680,
           damage: 40,
-          aoeRadius: 60,
-          width: 12,
-          height: 12,
-          lifespanMs: 2200,
+          aoeRadius: 65,
+          width: 36,
+          height: 6,
+          lifespanMs: 1500,
           glowColor: 0xef4444,
           hasArcGravity: false,
-          cooldownMs: 440
+          cooldownMs: 380
         };
       case 'SHOTGUN':
         return {
-          speed: 360,
+          speed: 720,
           damage: 10,
-          width: 8,
-          height: 8,
-          lifespanMs: 1200,
+          width: 28,
+          height: 5,
+          lifespanMs: 1100,
           glowColor: 0xf59e0b,
           hasArcGravity: false,
-          cooldownMs: 340
+          cooldownMs: 280
         };
       case 'AEGIS_BLASTER':
         return {
-          speed: 460,
+          speed: 780,
           damage: 35,
-          width: 14,
-          height: 10,
-          lifespanMs: 1800,
-          glowColor: 0x38bdf8,
-          hasArcGravity: false,
-          cooldownMs: 320
-        };
-      case 'CHRONO_WARP':
-        return {
-          speed: 500,
-          damage: 32,
-          width: 16,
+          width: 38,
           height: 6,
-          lifespanMs: 1600,
-          glowColor: 0xa855f7,
+          lifespanMs: 1400,
+          glowColor: 0x38bdf8,
           hasArcGravity: false,
           cooldownMs: 260
         };
+      case 'CHRONO_WARP':
+        return {
+          speed: 820,
+          damage: 32,
+          width: 40,
+          height: 6,
+          lifespanMs: 1300,
+          glowColor: 0xa855f7,
+          hasArcGravity: false,
+          cooldownMs: 220
+        };
       case 'HYPER_LASER':
         return {
-          speed: 620,
+          speed: 940,
           damage: 50,
-          width: 22,
-          height: 6,
-          lifespanMs: 1600,
+          width: 44,
+          height: 7,
+          lifespanMs: 1200,
           glowColor: 0x10b981,
           hasArcGravity: false,
-          cooldownMs: 350
+          cooldownMs: 280
         };
       case 'CLUSTER_BOMB':
         return {
-          speed: 340,
+          speed: 700,
           damage: 60,
           aoeRadius: 75,
-          width: 14,
-          height: 14,
-          lifespanMs: 2200,
+          width: 36,
+          height: 6,
+          lifespanMs: 1500,
           glowColor: 0xec4899,
           hasArcGravity: false,
-          cooldownMs: 500
+          cooldownMs: 440
         };
       case 'REVOLVER':
       default:
         return {
-          speed: 380,
+          speed: 750,
           damage: 15,
-          width: 10,
-          height: 5,
-          lifespanMs: 2000,
+          width: 34,
+          height: 6,
+          lifespanMs: 1500,
           glowColor: 0xfacc15,
           hasArcGravity: false,
-          cooldownMs: 260
+          cooldownMs: 220
         };
+    }
+  }
+
+  /**
+   * Initializes / re-applies strictly horizontal projectile physics
+   * Overcomes Phaser Arcade Group defaults stomping allowGravity/velocity
+   * @param {number} [dir]
+   */
+  initPhysics(dir) {
+    if (dir !== undefined) {
+      this.dir = dir >= 0 ? 1 : -1;
+    }
+    this.setFlipX(this.dir < 0);
+    if (this.body) {
+      this.body.setAllowGravity(false);
+      this.body.setGravityY(0);
+      this.setVelocity(this.dir * this.speed, 0);
     }
   }
 
@@ -180,25 +195,57 @@ export class PlayerBullet extends Phaser.Physics.Arcade.Sprite {
     // Enforce strictly horizontal trajectory across physics steps
     if (this.body) {
       this.body.velocity.y = 0;
+      if (Math.abs(this.body.velocity.x) < 10 && this.speed) {
+        this.body.velocity.x = this.dir * this.speed;
+      }
+    }
+
+    // High-speed horizontal laser tracer light wake & supersonic bullet smoke
+    if (this.active && this.scene && Math.random() < 0.45) {
+      const spec = PlayerBullet.getWeaponSpec(this.weaponType);
+      const streak = this.scene.add.rectangle(
+        this.x - (this.dir * 14),
+        this.y,
+        18,
+        2,
+        spec.glowColor || 0x00f0ff,
+        0.85
+      );
+      streak.setDepth(17);
+      this.scene.tweens.add({
+        targets: streak,
+        alpha: 0,
+        scaleX: 0.2,
+        duration: 80,
+        onComplete: () => streak.destroy()
+      });
+
+      // Gunpowder smoke micro-whisps behind supersonic bullet
+      const smoke = this.scene.add.circle(
+        this.x - (this.dir * 8),
+        this.y + (Math.random() * 3 - 1.5),
+        2,
+        0xe2e8f0,
+        0.5
+      );
+      smoke.setDepth(16);
+      this.scene.tweens.add({
+        targets: smoke,
+        scale: 1.8,
+        alpha: 0,
+        duration: 160,
+        onComplete: () => smoke.destroy()
+      });
     }
   }
 
   createTrailEffect(color) {
-    if (this.weaponType === 'DYNAMITE_LAUNCHER') {
-      // Spinning dynamic rotation for thrown dynamite
-      this.scene.tweens.add({
-        targets: this,
-        angle: this.dir * 360,
-        duration: 400,
-        repeat: -1
-      });
-    }
-
-    // Gentle pulsing trail
+    // Subtle high-energy pulsing glow on the horizontal laser beam
     this.trailTween = this.scene.tweens.add({
       targets: this,
-      scaleY: 1.25,
-      duration: 100,
+      scaleY: 1.35,
+      alpha: 0.88,
+      duration: 75,
       yoyo: true,
       repeat: -1
     });
@@ -226,33 +273,50 @@ export class PlayerBullet extends Phaser.Physics.Arcade.Sprite {
       this.triggerAOEExplosion();
     }
 
-    // Visual impact burst
+    // Visual impact burst - crisp laser refraction and plasma rings
     const burstColor = spec.glowColor;
-    const burst = this.scene.add.circle(this.x, this.y, hit ? 8 : 4, burstColor, 0.95);
+    const burst = this.scene.add.circle(this.x, this.y, hit ? 10 : 5, burstColor, 0.95);
     burst.setDepth(20);
 
     this.scene.tweens.add({
       targets: burst,
-      scale: hit ? 2.5 : 1.6,
+      scale: hit ? 2.6 : 1.6,
       alpha: 0,
-      duration: 180,
+      duration: 160,
       ease: 'Quad.easeOut',
       onComplete: () => burst.destroy()
     });
 
-    // Particle spark sparks
-    for (let i = 0; i < (hit ? 5 : 2); i++) {
-      const angle = (Math.PI * 2 * i) / (hit ? 5 : 2);
-      const spark = this.scene.add.circle(this.x, this.y, 2, burstColor, 0.9);
+    // High-energy horizontal laser impact sparks and bullet shrapnel
+    const sparkCount = hit ? 9 : 4;
+    for (let i = 0; i < sparkCount; i++) {
+      const angle = (Math.PI * 2 * i) / sparkCount + (Math.random() * 0.4 - 0.2);
+      const sparkColor = (i % 3 === 0) ? 0xffffff : ((i % 3 === 1) ? 0xfacc15 : burstColor);
+      const spark = this.scene.add.circle(this.x, this.y, 2.5, sparkColor, 0.95);
       spark.setDepth(20);
-      const dist = hit ? 16 + Math.random() * 8 : 8;
+      const dist = hit ? 20 + Math.random() * 12 : 10;
       this.scene.tweens.add({
         targets: spark,
         x: spark.x + Math.cos(angle) * dist,
         y: spark.y + Math.sin(angle) * dist,
         alpha: 0,
-        duration: 160,
+        duration: 150,
         onComplete: () => spark.destroy()
+      });
+    }
+
+    // Impact gunpowder smoke puff on target strike
+    if (hit && this.scene) {
+      const impSmoke = this.scene.add.sprite(this.x, this.y, 'gun_smoke_puff');
+      impSmoke.setDepth(21);
+      impSmoke.setScale(0.8);
+      impSmoke.setAlpha(0.8);
+      this.scene.tweens.add({
+        targets: impSmoke,
+        scale: 1.8,
+        alpha: 0,
+        duration: 220,
+        onComplete: () => impSmoke.destroy()
       });
     }
 
@@ -290,7 +354,11 @@ export class PlayerBullet extends Phaser.Physics.Arcade.Sprite {
     if (this.scene.boss && this.scene.boss.active) {
       const bDist = Phaser.Math.Distance.Between(this.x, this.y, this.scene.boss.x, this.scene.boss.y);
       if (bDist <= this.aoeRadius) {
-        this.scene.boss.takeDamage(this.damage);
+        const aoeDmg = Phaser.Math.Clamp(Math.round(50 + (this.damage * 2.2)), 50, 200);
+        const actualDmg = this.scene.boss.takeDamage(aoeDmg);
+        if (typeof this.scene.spawnDamagePopup === 'function') {
+          this.scene.spawnDamagePopup(this.scene.boss.x, this.scene.boss.y - 20, actualDmg || aoeDmg, true);
+        }
       }
     }
   }
