@@ -47,6 +47,16 @@ export const LEVEL_6_DATA = {
     { x: 2500, y: 300, width: 130, height: 22, type: 'platform_wood' }
   ],
 
+  // Checkpoints: Mid-canyon waystation
+  checkpoints: [
+    { x: 1250, y: 190 }
+  ],
+
+  // Secret Areas: High cliff outlaw cache
+  secrets: [
+    { x: 1250, y: 90, width: 70, height: 60, bonusScore: 500, bonusText: 'OUTLAW HIDEOUT DISCOVERED!' }
+  ],
+
   // Cacti spikes & Desert hazard zones
   hazardZones: [
     { x: 670, y: 430, width: 36, height: 24, type: 'cactus' },

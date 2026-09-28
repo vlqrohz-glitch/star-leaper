@@ -202,6 +202,26 @@ export class AudioSystem {
           this.synthesizeFrequencySweep(320, 110, 0.06, 'triangle');
           break;
 
+        case 'SUPER_JUMP':
+          this.synthesizeFrequencySweep(260, 920, 0.28, 'sawtooth');
+          break;
+
+        case 'CHECKPOINT':
+          this.synthesizeChime([440, 554, 659, 880], 0.07, 0.45, 'triangle');
+          break;
+
+        case 'COMBO_UP':
+          this.synthesizeChime([700, 900, 1200], 0.04, 0.18, 'sine');
+          break;
+
+        case 'SECRET_FOUND':
+          this.synthesizeChime([523, 659, 784, 1046, 1318], 0.06, 0.5, 'triangle');
+          break;
+
+        case 'SHIELD_HIT':
+          this.synthesizeFrequencySweep(800, 220, 0.08, 'sawtooth');
+          break;
+
         default:
           break;
       }

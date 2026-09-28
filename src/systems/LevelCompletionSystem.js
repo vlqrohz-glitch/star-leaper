@@ -120,6 +120,35 @@ export class LevelCompletionSystem {
   }
 
   /**
+   * Calculates overall performance rank/grade (S, A, B, C) based on comprehensive metrics
+   * @param {object} stats
+   * @returns {string} 'S', 'A', 'B', or 'C'
+   */
+  calculateRank(stats = {}) {
+    const crystalPct = (stats.crystalsTotal && stats.crystalsTotal > 0)
+      ? (stats.crystalsCollected / stats.crystalsTotal)
+      : 1;
+    const deaths = stats.deaths || 0;
+    const combo = stats.maxCombo || stats.combo || 1;
+    const score = stats.score || 0;
+
+    // Rank S: Master Operative (High crystals, 0 deaths, great combo/score)
+    if (crystalPct >= 0.88 && deaths === 0 && (combo >= 2 || score >= 1800)) {
+      return 'S';
+    }
+    // Rank A: Elite Operative (Solid crystals, at most 1 death)
+    if (crystalPct >= 0.70 && deaths <= 1) {
+      return 'A';
+    }
+    // Rank B: Veteran Operative (Over half crystals, at most 2 deaths)
+    if (crystalPct >= 0.45 && deaths <= 2) {
+      return 'B';
+    }
+    // Rank C: Standard Clear
+    return 'C';
+  }
+
+  /**
    * Completes the level with snapshot statistics and star rating
    * @param {object} stats
    * @returns {boolean} Whether completion was registered (false if already completed)
@@ -138,14 +167,24 @@ export class LevelCompletionSystem {
       crystalsTotal: stats.crystalsTotal || 0,
       enemiesDefeated: stats.enemiesDefeated || 0,
       enemiesTotal: stats.enemiesTotal || 0,
-      livesRemaining: stats.livesRemaining || 0,
-      healthRemaining: stats.healthRemaining || 0,
+      combo: stats.combo || stats.maxCombo || 1,
+      maxCombo: stats.maxCombo || stats.combo || 1,
+      deaths: stats.deaths || 0,
+      time: stats.time || stats.timeFormatted || '01:15',
+      timeFormatted: stats.timeFormatted || stats.time || '01:15',
+      timeElapsed: stats.timeElapsed || 0,
+      secretsFound: stats.secretsFound || 0,
+      secretsTotal: stats.secretsTotal || 1,
+      livesRemaining: stats.livesRemaining !== undefined ? stats.livesRemaining : 0,
+      healthRemaining: stats.healthRemaining !== undefined ? stats.healthRemaining : 0,
       completedAt: Date.now()
     };
 
-    // Calculate performance stars (1 to 3)
+    // Calculate performance stars (1 to 3) and rank grade (S/A/B/C)
     const stars = this.calculateStars(baseStats);
+    const rank = this.calculateRank(baseStats);
     baseStats.stars = stars;
+    baseStats.rank = rank;
 
     // Persist highest stars for current sector
     const currentLvl = (this.scene && this.scene.levelIndex) ? this.scene.levelIndex : 1;

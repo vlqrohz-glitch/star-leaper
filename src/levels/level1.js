@@ -53,6 +53,16 @@ export const LEVEL_1_DATA = {
     { x: 2300, y: 350, width: 180, height: 20, type: 'platform' }
   ],
 
+  // Checkpoints: Mid-level respawn beacon at high platform 3
+  checkpoints: [
+    { x: 1080, y: 200 }
+  ],
+
+  // Secret Areas: High overlook cache accessible via Super Jump
+  secrets: [
+    { x: 1080, y: 100, width: 70, height: 60, bonusScore: 500, bonusText: 'ORION OVERLOOK DISCOVERED!' }
+  ],
+
   // Gravity Zones: Low-gravity ascension section helping player leap to platform 2
   gravityZones: [
     { x: 615, y: 315, width: 190, height: 170, gravityScale: 0.35 }

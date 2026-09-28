@@ -83,6 +83,60 @@ export const ENEMY_CONFIG = {
     score: 250,
     width: 22,
     height: 24
+  },
+
+  // 6 Expanded Archetypes for Small Enemy & Point System
+  SMALL_WALKER: {
+    speed: 48,
+    health: 15,
+    texture: 'small_walker',
+    score: 100,
+    width: 20,
+    height: 18
+  },
+  SMALL_FLYER: {
+    speed: 60,
+    health: 15,
+    amplitudeY: 28,
+    waveFreq: 0.0035,
+    texture: 'small_flyer',
+    score: 150,
+    width: 20,
+    height: 18
+  },
+  CHARGER: {
+    speed: 50,
+    chargeSpeed: 165,
+    health: 25,
+    detectionRange: 220,
+    texture: 'charger',
+    score: 150,
+    width: 24,
+    height: 20
+  },
+  SHIELDED_ENEMY: {
+    speed: 42,
+    health: 30,
+    texture: 'shielded_enemy',
+    score: 200,
+    width: 24,
+    height: 22
+  },
+  FAST_ENEMY: {
+    speed: 115,
+    health: 15,
+    texture: 'fast_enemy',
+    score: 150,
+    width: 20,
+    height: 16
+  },
+  MINI_ELITE: {
+    speed: 45,
+    health: 60,
+    texture: 'mini_elite',
+    score: 300,
+    width: 28,
+    height: 26
   }
 };
 
@@ -93,5 +147,8 @@ export const EnemyState = Object.freeze({
   PATROLLING: 'PATROLLING',
   STUNNED: 'STUNNED',
   HOPPING: 'HOPPING',
+  CHARGING: 'CHARGING',
+  SHIELDED: 'SHIELDED',
   DEFEATED: 'DEFEATED'
 });
+

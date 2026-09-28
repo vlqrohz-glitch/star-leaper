@@ -16,6 +16,8 @@ export class ParallaxBackgroundSystem {
     this.emberParticles = [];
     this.worldWidth = scene.levelData ? scene.levelData.width : 2400;
     this.worldHeight = scene.levelData ? scene.levelData.height : 450;
+    this._lastTopColor = null;
+    this._lastBotColor = null;
   }
 
   /**
@@ -310,10 +312,14 @@ export class ParallaxBackgroundSystem {
       cloudAlpha = 0.50 + (dawnProg * 0.45);
     }
 
-    // Render Dynamic Sky Gradient
-    this.zenithSkyCanvas.clear();
-    this.zenithSkyCanvas.fillGradientStyle(topColor, topColor, botColor, botColor, 1);
-    this.zenithSkyCanvas.fillRect(0, 0, w, h);
+    // Render Dynamic Sky Gradient (dirty-flagged to avoid expensive canvas re-rasterization)
+    if (this._lastTopColor !== topColor || this._lastBotColor !== botColor) {
+      this._lastTopColor = topColor;
+      this._lastBotColor = botColor;
+      this.zenithSkyCanvas.clear();
+      this.zenithSkyCanvas.fillGradientStyle(topColor, topColor, botColor, botColor, 1);
+      this.zenithSkyCanvas.fillRect(0, 0, w, h);
+    }
 
     // Update Celestial Sun
     if (this.zenithSun) {

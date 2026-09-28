@@ -54,6 +54,16 @@ export const LEVEL_4_DATA = {
     { x: 2020, y: 320, width: 96, height: 20, delay: 350, respawnDelay: 2800 }
   ],
 
+  // Checkpoints: Mid-level volcanic ridge
+  checkpoints: [
+    { x: 1200, y: 220 }
+  ],
+
+  // Secret Areas: High volcanic chimney
+  secrets: [
+    { x: 1200, y: 110, width: 70, height: 60, bonusScore: 500, bonusText: 'VOLCANIC CHIMNEY UNLOCKED!' }
+  ],
+
   // Hazard Zones (Core Sector 4 Mechanic: damaging magma pools)
   hazardZones: [
     { x: 650, y: 440, width: 220, height: 24, texture: 'hazard_lava' },

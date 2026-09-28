@@ -200,42 +200,56 @@ export class PlayerBullet extends Phaser.Physics.Arcade.Sprite {
       }
     }
 
-    // High-speed horizontal laser tracer light wake & supersonic bullet smoke
-    if (this.active && this.scene && Math.random() < 0.45) {
-      const spec = PlayerBullet.getWeaponSpec(this.weaponType);
-      const streak = this.scene.add.rectangle(
-        this.x - (this.dir * 14),
-        this.y,
-        18,
-        2,
-        spec.glowColor || 0x00f0ff,
-        0.85
-      );
-      streak.setDepth(17);
-      this.scene.tweens.add({
-        targets: streak,
-        alpha: 0,
-        scaleX: 0.2,
-        duration: 80,
-        onComplete: () => streak.destroy()
-      });
+    // Boundary culling: eliminate out-of-bounds projectiles immediately
+    const worldW = (this.scene && this.scene.levelData && this.scene.levelData.width) ? this.scene.levelData.width : 5000;
+    if (this.x < -60 || this.x > worldW + 60 || this.y < -100 || this.y > 1000) {
+      this.explode(false);
+      return;
+    }
 
-      // Gunpowder smoke micro-whisps behind supersonic bullet
-      const smoke = this.scene.add.circle(
-        this.x - (this.dir * 8),
-        this.y + (Math.random() * 3 - 1.5),
-        2,
-        0xe2e8f0,
-        0.5
-      );
-      smoke.setDepth(16);
-      this.scene.tweens.add({
-        targets: smoke,
-        scale: 1.8,
-        alpha: 0,
-        duration: 160,
-        onComplete: () => smoke.destroy()
-      });
+    // High-speed horizontal laser tracer light wake & supersonic bullet smoke (throttled & viewport-culled)
+    const now = time || (this.scene && this.scene.time ? this.scene.time.now : 0);
+    const shouldSpawnTracer = (!this.lastTracerTime || (now - this.lastTracerTime >= 65));
+    if (this.active && this.scene && shouldSpawnTracer) {
+      const cam = this.scene.cameras && this.scene.cameras.main;
+      const isVisibleOnCam = !cam || (this.x >= cam.worldView.x - 30 && this.x <= cam.worldView.right + 30 && this.y >= cam.worldView.y - 30 && this.y <= cam.worldView.bottom + 30);
+      if (isVisibleOnCam) {
+        this.lastTracerTime = now;
+        const spec = PlayerBullet.getWeaponSpec(this.weaponType);
+        const streak = this.scene.add.rectangle(
+          this.x - (this.dir * 14),
+          this.y,
+          18,
+          2,
+          spec.glowColor || 0x00f0ff,
+          0.85
+        );
+        streak.setDepth(17);
+        this.scene.tweens.add({
+          targets: streak,
+          alpha: 0,
+          scaleX: 0.2,
+          duration: 80,
+          onComplete: () => streak.destroy()
+        });
+
+        // Gunpowder smoke micro-whisps behind supersonic bullet
+        const smoke = this.scene.add.circle(
+          this.x - (this.dir * 8),
+          this.y + (Math.random() * 3 - 1.5),
+          2,
+          0xe2e8f0,
+          0.5
+        );
+        smoke.setDepth(16);
+        this.scene.tweens.add({
+          targets: smoke,
+          scale: 1.8,
+          alpha: 0,
+          duration: 160,
+          onComplete: () => smoke.destroy()
+        });
+      }
     }
   }
 
@@ -264,6 +278,13 @@ export class PlayerBullet extends Phaser.Physics.Arcade.Sprite {
     if (this.trailTween) {
       this.trailTween.stop();
       this.trailTween = null;
+    }
+
+    const cam = this.scene && this.scene.cameras && this.scene.cameras.main;
+    const isVisibleOnCam = !cam || (this.x >= cam.worldView.x - 30 && this.x <= cam.worldView.right + 30);
+    if (!hit && !isVisibleOnCam) {
+      this.destroy();
+      return;
     }
 
     const spec = PlayerBullet.getWeaponSpec(this.weaponType);

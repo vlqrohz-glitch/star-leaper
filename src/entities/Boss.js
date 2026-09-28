@@ -122,9 +122,17 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
     // Movement & AI
     this.direction = -1;
     this.patrolSpeed = config.speed;
+    this.currentPhase = 1;
     this.isEnraged = false;
     this.isAttacking = false;
+    this.isCharging = false;
+    this.chargeTimer = 0;
+    this.isStaggered = false;
+    this.staggerTimer = 0;
+    this.isShieldActive = false;
+    this.shieldDisabledTimer = 0;
     this.lastAttackTime = 0;
+    this.lastChargeTime = 0;
     this.state = 'ACTIVE';
 
     // Scene integration
@@ -137,6 +145,15 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
     this.setCollideWorldBounds(true);
     this.setBounce(0.1);
     this.body.setGravityY(600);
+
+    // Forcefield Shield Graphics (pre-rendered at origin, repositioned via setPosition)
+    this.shieldGraphic = scene.add.graphics();
+    this.shieldGraphic.setDepth(15);
+    this.shieldGraphic.lineStyle(2, 0x00f0ff, 0.8);
+    this.shieldGraphic.strokeCircle(0, 0, this.config.width * 0.75);
+    this.shieldGraphic.fillStyle(0x00f0ff, 0.12);
+    this.shieldGraphic.fillCircle(0, 0, this.config.width * 0.75);
+    this.shieldGraphic.setVisible(false);
 
     // Health Configuration
     this.maxHealth = config.health;
@@ -162,17 +179,56 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
   update(delta) {
     if (this.state !== 'ACTIVE' || !this.active) return;
 
+    const dt = delta / 1000;
     const now = this.scene.time ? this.scene.time.now : 0;
     const player = this.scene.player;
 
+    // Handle Shield disabled timer
+    if (this.shieldDisabledTimer > 0) {
+      this.shieldDisabledTimer -= dt;
+      if (this.shieldDisabledTimer <= 0 && this.currentPhase >= 2) {
+        this.isShieldActive = true;
+      }
+    }
+
+    // Handle Stagger state
+    if (this.isStaggered) {
+      this.staggerTimer -= dt;
+      this.setVelocityX(0);
+      if (this.staggerTimer <= 0) {
+        this.isStaggered = false;
+        this.clearTint();
+        if (this.isEnraged) this.setTint(0xff4444);
+      }
+      this.updateHealthBarPosition();
+      this.renderShieldAura();
+      return;
+    }
+
+    // Handle Charge attack state
+    if (this.isCharging) {
+      this.chargeTimer -= dt;
+      this.setVelocityX(this.direction * (this.patrolSpeed * 2.8));
+      if ((this.body.blocked.left && this.direction < 0) || (this.body.blocked.right && this.direction > 0) || this.chargeTimer <= 0) {
+        this.isCharging = false;
+        this.triggerStagger(2.0);
+      }
+      this.updateHealthBarPosition();
+      this.renderShieldAura();
+      return;
+    }
+
     // Face player
-    if (player && player.active) {
+    if (player && player.active && !this.isAttacking) {
       this.direction = (player.x < this.x) ? -1 : 1;
       this.setFlipX(this.direction > 0);
     }
 
-    // Check enrage threshold (HP < 50%)
-    if (!this.isEnraged && (this.currentHealth / this.maxHealth) <= 0.5) {
+    // Check Multi-Phase Transitions
+    const hpRatio = this.currentHealth / this.maxHealth;
+    if (this.currentPhase === 1 && hpRatio <= 0.66) {
+      this.triggerPhase2();
+    } else if (this.currentPhase <= 2 && hpRatio <= 0.33) {
       this.triggerEnrage();
     }
 
@@ -187,15 +243,23 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
       }
     }
 
-    // Periodic ranged attack
-    const cooldown = this.isEnraged ? this.config.attackCooldown * 0.7 : this.config.attackCooldown;
-    if (now - this.lastAttackTime > cooldown && player && player.active) {
-      this.performBossAttack();
+    // Phase 3 Charge Attack Initiation
+    if (this.isEnraged && !this.isAttacking && (now - this.lastChargeTime > 5500) && player && player.active) {
+      this.performChargeAttack();
+      this.lastChargeTime = now;
       this.lastAttackTime = now;
+    } else {
+      // Periodic ranged attack
+      const cooldown = this.isEnraged ? this.config.attackCooldown * 0.65 : (this.currentPhase === 2 ? this.config.attackCooldown * 0.85 : this.config.attackCooldown);
+      if (now - this.lastAttackTime > cooldown && player && player.active) {
+        this.performBossAttack();
+        this.lastAttackTime = now;
+      }
     }
 
     // Reposition overhead health bar & name tag
     this.updateHealthBarPosition();
+    this.renderShieldAura();
   }
 
   updateHealthBarPosition() {
@@ -206,6 +270,20 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
     if (this.nameTag) {
       this.nameTag.setPosition(this.x, this.y - (this.config.height / 2 + 18));
     }
+  }
+
+  renderShieldAura() {
+    if (!this.shieldGraphic || !this.active || this.state === 'DEFEATED') {
+      if (this.shieldGraphic) this.shieldGraphic.setVisible(false);
+      return;
+    }
+    if (!this.isShieldActive) {
+      this.shieldGraphic.setVisible(false);
+      return;
+    }
+
+    this.shieldGraphic.setVisible(true);
+    this.shieldGraphic.setPosition(this.x, this.y);
   }
 
   /**
@@ -244,11 +322,33 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
     }
   }
 
-  takeDamage(amount = 50) {
+  takeDamage(amount = 50, weaponType = null) {
     if (this.state === 'DEFEATED') return 0;
 
+    let incoming = amount;
+
+    // 1. Staggered state takes +50% amplified damage!
+    if (this.isStaggered) {
+      incoming *= 1.5;
+    }
+
+    // 2. Shield Interaction
+    if (this.isShieldActive) {
+      if (weaponType === 'PHOTON_RIFLE' || weaponType === 'HYPER_LASER') {
+        // Shield-piercing rail beam shatters the forcefield!
+        this.isShieldActive = false;
+        this.shieldDisabledTimer = 3.5;
+        this.spawnShieldShatterVfx();
+        incoming *= 1.35;
+      } else {
+        // Forcefield absorbs 35% of ballistic damage
+        incoming *= 0.65;
+        this.spawnShieldDeflectVfx();
+      }
+    }
+
     // Enforce user requirement: damage received by the boss is strictly 50 - 200 health
-    const damageDealt = Phaser.Math.Clamp(Math.round(amount), 50, 200);
+    const damageDealt = Phaser.Math.Clamp(Math.round(incoming), 50, 200);
     this.currentHealth = Math.max(0, this.currentHealth - damageDealt);
     this.lastDamageTaken = damageDealt;
 
@@ -256,7 +356,9 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
     this.setTint(0xffffff);
     this.scene.time.delayedCall(80, () => {
       if (this.active) {
-        if (this.isEnraged) {
+        if (this.isStaggered) {
+          this.setTint(0xfde047);
+        } else if (this.isEnraged) {
           this.setTint(0xff4444);
         } else {
           this.clearTint();
@@ -279,7 +381,34 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
     return damageDealt;
   }
 
+  triggerPhase2() {
+    this.currentPhase = 2;
+    this.isShieldActive = true;
+
+    if (this.scene.cameras && this.scene.cameras.main) {
+      this.scene.cameras.main.flash(200, 0, 240, 255);
+    }
+
+    const p2Text = this.scene.add.text(this.x, this.y - 34, '🛡️ PHASE 2: FORCEFIELD ENGAGED 🛡️', {
+      fontFamily: UI_CONFIG.FONT_FAMILY,
+      fontSize: '8.5px',
+      color: '#00f0ff',
+      stroke: '#000000',
+      strokeThickness: 3
+    }).setOrigin(0.5).setDepth(26);
+
+    this.scene.tweens.add({
+      targets: p2Text,
+      y: p2Text.y - 22,
+      alpha: 0,
+      duration: 1600,
+      ease: 'Power1',
+      onComplete: () => p2Text.destroy()
+    });
+  }
+
   triggerEnrage() {
+    this.currentPhase = 3;
     this.isEnraged = true;
     this.setTint(0xff4444);
 
@@ -288,9 +417,9 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
     }
 
     // Floating ENRAGED banner
-    const enrageText = this.scene.add.text(this.x, this.y - 32, '⚡ ENRAGED! ⚡', {
+    const enrageText = this.scene.add.text(this.x, this.y - 32, '⚡ PHASE 3: OVERDRIVE ENRAGED! ⚡', {
       fontFamily: UI_CONFIG.FONT_FAMILY,
-      fontSize: '10px',
+      fontSize: '9px',
       color: '#ef4444',
       stroke: '#000000',
       strokeThickness: 3
@@ -303,6 +432,93 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
       duration: 1200,
       ease: 'Power1',
       onComplete: () => enrageText.destroy()
+    });
+  }
+
+  performChargeAttack() {
+    this.isAttacking = true;
+    this.setVelocityX(0);
+
+    // Telegraph: Red targeting laser beam across the arena
+    const aimLine = this.scene.add.graphics();
+    aimLine.setDepth(16);
+    aimLine.lineStyle(2, 0xef4444, 0.9);
+    aimLine.lineBetween(this.x, this.y, this.x + (this.direction * 650), this.y);
+
+    const warnTag = this.scene.add.text(this.x, this.y - 32, '⚠️ CHARGE! SUPER JUMP! ⚠️', {
+      fontFamily: UI_CONFIG.FONT_FAMILY,
+      fontSize: '7.5px',
+      color: '#ef4444',
+      stroke: '#000000',
+      strokeThickness: 3
+    }).setOrigin(0.5).setDepth(26);
+
+    this.scene.time.delayedCall(700, () => {
+      aimLine.destroy();
+      warnTag.destroy();
+      if (!this.active || this.state === 'DEFEATED') return;
+
+      this.isAttacking = false;
+      this.isCharging = true;
+      this.chargeTimer = 1.6;
+    });
+  }
+
+  triggerStagger(duration = 2.0) {
+    this.isStaggered = true;
+    this.staggerTimer = duration;
+    this.setTint(0xfde047);
+
+    const stag = this.scene.add.text(this.x, this.y - 28, '⚡ STAGGERED! VULNERABLE! ⚡', {
+      fontFamily: UI_CONFIG.FONT_FAMILY,
+      fontSize: '8px',
+      color: '#facc15',
+      stroke: '#000000',
+      strokeThickness: 3
+    }).setOrigin(0.5).setDepth(26);
+
+    this.scene.tweens.add({
+      targets: stag,
+      y: stag.y - 20,
+      alpha: 0,
+      duration: 1000,
+      onComplete: () => stag.destroy()
+    });
+  }
+
+  spawnShieldShatterVfx() {
+    const txt = this.scene.add.text(this.x, this.y - 24, '⚡ SHIELD SHATTERED! ⚡', {
+      fontFamily: UI_CONFIG.FONT_FAMILY,
+      fontSize: '8px',
+      color: '#c084fc',
+      stroke: '#000000',
+      strokeThickness: 3
+    }).setOrigin(0.5).setDepth(26);
+
+    this.scene.tweens.add({
+      targets: txt,
+      y: txt.y - 20,
+      alpha: 0,
+      duration: 1200,
+      onComplete: () => txt.destroy()
+    });
+  }
+
+  spawnShieldDeflectVfx() {
+    const txt = this.scene.add.text(this.x, this.y - 20, 'SHIELDED', {
+      fontFamily: UI_CONFIG.FONT_FAMILY,
+      fontSize: '7px',
+      color: '#00f0ff',
+      stroke: '#000000',
+      strokeThickness: 2
+    }).setOrigin(0.5).setDepth(26);
+
+    this.scene.tweens.add({
+      targets: txt,
+      y: txt.y - 12,
+      alpha: 0,
+      duration: 500,
+      onComplete: () => txt.destroy()
     });
   }
 
@@ -328,12 +544,19 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
       const targetX = player ? player.x : this.x + this.direction * 100;
       const targetY = player ? player.y : this.y;
 
-      // Spawn 1 or 2 boss projectiles towards player
-      this.fireProjectileAt(targetX, targetY);
+      // Phase 2 fires triple spread volley!
+      if (this.currentPhase >= 2) {
+        this.fireProjectileAt(targetX, targetY);
+        this.fireProjectileAt(targetX, targetY - 28);
+        this.fireProjectileAt(targetX, targetY + 24);
+      } else {
+        this.fireProjectileAt(targetX, targetY);
+      }
+
       if (this.isEnraged) {
         this.scene.time.delayedCall(150, () => {
           if (this.active && this.state === 'ACTIVE') {
-            this.fireProjectileAt(targetX, targetY - 20);
+            this.fireProjectileAt(targetX, targetY - 15);
           }
         });
       }
@@ -375,6 +598,10 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
     if (this.nameTag) {
       this.nameTag.destroy();
       this.nameTag = null;
+    }
+    if (this.shieldGraphic) {
+      this.shieldGraphic.destroy();
+      this.shieldGraphic = null;
     }
 
     // Camera shake & explosion series
@@ -469,15 +696,24 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
   reset(x = this.initialX, y = this.initialY) {
     this.setPosition(x, y);
     this.currentHealth = this.maxHealth;
+    this.currentPhase = 1;
     this.state = 'ACTIVE';
     this.isEnraged = false;
     this.isAttacking = false;
+    this.isCharging = false;
+    this.isStaggered = false;
+    this.isShieldActive = false;
+    this.shieldDisabledTimer = 0;
     this.setVisible(true);
     this.setAlpha(1);
     this.setScale(1);
     this.clearTint();
     if (this.body) {
       this.body.enable = true;
+    }
+    if (!this.shieldGraphic && this.scene) {
+      this.shieldGraphic = this.scene.add.graphics();
+      this.shieldGraphic.setDepth(15);
     }
     this.renderHealthBar();
     this.emitBossState();
@@ -491,6 +727,10 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
     if (this.nameTag) {
       this.nameTag.destroy();
       this.nameTag = null;
+    }
+    if (this.shieldGraphic) {
+      this.shieldGraphic.destroy();
+      this.shieldGraphic = null;
     }
     super.destroy(fromScene);
   }

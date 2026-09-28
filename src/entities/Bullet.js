@@ -39,10 +39,26 @@ export class Bullet extends Phaser.Physics.Arcade.Sprite {
     this.setFlipX(this.dir > 0);
   }
 
+  preUpdate(time, delta) {
+    super.preUpdate(time, delta);
+    const worldW = (this.scene && this.scene.levelData && this.scene.levelData.width) ? this.scene.levelData.width : 5000;
+    if (this.x < -60 || this.x > worldW + 60 || this.y < -100 || this.y > 1000) {
+      this.explode(false);
+    }
+  }
+
   explode(hit = false) {
     if (!this.active) return;
     if (this.lifespanTimer) {
       this.lifespanTimer.remove(false);
+      this.lifespanTimer = null;
+    }
+
+    const cam = this.scene && this.scene.cameras && this.scene.cameras.main;
+    const isVisibleOnCam = !cam || (this.x >= cam.worldView.x - 30 && this.x <= cam.worldView.right + 30);
+    if (!hit && !isVisibleOnCam) {
+      this.destroy();
+      return;
     }
 
     // Visual impact burst

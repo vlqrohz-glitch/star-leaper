@@ -26,7 +26,9 @@ export class ScoreSystem {
     this.scene.events.on('COLLECTIBLE_COLLECTED', this.onCollectionHandler);
 
     this.onEnemyDefeatedHandler = (data) => {
-      const value = (data && typeof data.score === 'number') ? data.score : 200;
+      let value = (data && typeof data.score === 'number') ? data.score : 200;
+      const multiplier = (this.scene && this.scene.comboSystem) ? this.scene.comboSystem.getMultiplier() : 1;
+      value *= multiplier;
       this.addScore(value);
       this.scene.events.emit('SCORE_CHANGED', {
         score: this.score,

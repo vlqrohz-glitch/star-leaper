@@ -61,6 +61,11 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.coyoteTimer = 0;
     this.jumpBufferTimer = 0;
 
+    // Super Jump Ability State
+    this.isSuperJumping = false;
+    this.superJumpCooldown = 0;
+    this.superJumpCooldownTime = 2.2;
+
     // Environmental / Power-up Modifiers
     this.gravityModifier = 1.0;
     this.animationTimer = 0;
@@ -148,6 +153,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     const dt = Math.max(0.001, delta / 1000);
     this.animationTimer += delta;
     this.attackCooldown = Math.max(0, this.attackCooldown - dt);
+    this.superJumpCooldown = Math.max(0, this.superJumpCooldown - dt);
 
     // Freeze inputs during death or respawn transitions
     if (this.lifeState === LifeState.DEAD || this.lifeState === LifeState.RESPAWNING) {
@@ -298,6 +304,36 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
    * @param {boolean} [jumpJustPressed=false]
    */
   handleJumping(input, isGrounded, dt, jumpJustPressed = false) {
+    // 0. Super Jump Initiation (Triggered via X/V hotkey or Down+Jump when grounded or in coyote window)
+    const superJumpPressed = (typeof input.isSuperJumpJustPressed === 'function') && input.isSuperJumpJustPressed();
+    const canSuperJump = (this.coyoteTimer > 0 || isGrounded) && this.superJumpCooldown <= 0;
+
+    if (superJumpPressed && canSuperJump) {
+      const superImpulse = this.inGravityZone ? -520 : -490;
+      this.setVelocityY(superImpulse);
+      this.isJumping = true;
+      this.isSuperJumping = true;
+      this.hasJumpCutoff = false;
+      this.jumpCount = 1;
+      this.coyoteTimer = 0;
+      this.jumpBufferTimer = 0;
+      this.superJumpCooldown = this.superJumpCooldownTime;
+      this.jumpHoldTimer = this.inGravityZone ? 0.30 : 0.24;
+
+      this.triggerSquashAndStretch(0.68, 1.48);
+      this.spawnSuperJumpVfx();
+
+      if (this.scene.audioSystem) {
+        this.scene.audioSystem.playSFX('SUPER_JUMP');
+      }
+
+      this.scene.events.emit('PLAYER_SUPER_JUMP', {
+        x: this.x,
+        y: this.y
+      });
+      return;
+    }
+
     // A. Ground Jump Initiation (Triggered if buffered and coyote window is open)
     const canGroundJump = (this.coyoteTimer > 0) && !this.isJumping;
     if (this.jumpBufferTimer > 0 && canGroundJump) {
@@ -390,6 +426,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
    * Called once when player makes contact with the ground from mid-air
    */
   onLand() {
+    this.isSuperJumping = false;
     this.triggerSquashAndStretch(1.2, 0.8);
   }
 
@@ -469,6 +506,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.hasJumpCutoff = false;
     this.coyoteTimer = 0;
     this.jumpBufferTimer = 0;
+    this.isSuperJumping = false;
+    this.superJumpCooldown = 0;
     this.wasGrounded = false;
     this.invulnerableTimer = 0;
     this.gravityModifier = 1.0;
@@ -495,6 +534,50 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       duration: 150,
       ease: 'Quad.easeOut'
     });
+  }
+
+  /**
+   * Spawns particle exhaust flare and shockwave on Super Jump
+   */
+  spawnSuperJumpVfx() {
+    // 1. Dual thruster exhaust flares below feet
+    for (let i = 0; i < 7; i++) {
+      const p = this.scene.add.circle(this.x + Phaser.Math.Between(-8, 8), this.y + 14, Phaser.Math.Between(3, 5), 0x00f0ff, 0.9);
+      p.setDepth(15);
+      this.scene.tweens.add({
+        targets: p,
+        y: p.y + Phaser.Math.Between(15, 30),
+        scale: 0.2,
+        alpha: 0,
+        duration: 350,
+        onComplete: () => p.destroy()
+      });
+    }
+
+    // 2. Cyan & gold shockwave blast ring
+    const ring = this.scene.add.circle(this.x, this.y + 10, 16, 0x38bdf8, 0.8);
+    ring.setDepth(14);
+    this.scene.tweens.add({
+      targets: ring,
+      scaleX: 2.2,
+      scaleY: 0.6,
+      alpha: 0,
+      duration: 380,
+      onComplete: () => ring.destroy()
+    });
+
+    // 3. Screen micro-punch
+    if (this.scene.cameras && this.scene.cameras.main) {
+      this.scene.cameras.main.shake(70, 0.003);
+    }
+  }
+
+  isSuperJumpAvailable() {
+    return this.superJumpCooldown <= 0;
+  }
+
+  getSuperJumpCooldownRatio() {
+    return Math.max(0, Math.min(1, 1 - (this.superJumpCooldown / this.superJumpCooldownTime)));
   }
 
   /**

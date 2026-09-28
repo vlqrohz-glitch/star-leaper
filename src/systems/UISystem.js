@@ -57,6 +57,27 @@ export class UISystem {
     // Menu selection indices
     this.titleMenuIndex = 0;
     this.pauseMenuIndex = 0;
+
+    // HUD Dirty Flag State Cache to eliminate redundant per-frame setText & WebGL texture re-allocations
+    this._hudCache = {
+      score: -1,
+      crystals: -1,
+      totalCrystals: -1,
+      secTag: null,
+      hp: -1,
+      maxHp: -1,
+      lives: -1,
+      powerUpText: null,
+      powerUpColor: null,
+      weapon: null,
+      superJumpText: null,
+      comboVal: -1,
+      checkpoint: null,
+      bossVisible: false,
+      bossNameTag: null,
+      bossHp: -1,
+      bossMaxHp: -1
+    };
   }
 
   /**
@@ -252,11 +273,38 @@ export class UISystem {
       strokeThickness: 3
     });
 
+    // Line 2 Center-Right: SUPER JUMP READOUT
+    this.hudSuperJumpText = this.scene.add.text(495, pad.y + 22, 'JUMP: [X] READY', {
+      fontFamily: UI_CONFIG.FONT_FAMILY,
+      fontSize: '8px',
+      color: '#00f0ff',
+      stroke: '#000000',
+      strokeThickness: 3
+    });
+
+    // Line 2 Combo Meter Readout
+    this.hudComboText = this.scene.add.text(245, pad.y + 22, '', {
+      fontFamily: UI_CONFIG.FONT_FAMILY,
+      fontSize: '8.5px',
+      color: '#facc15',
+      stroke: '#000000',
+      strokeThickness: 3
+    }).setVisible(false);
+
+    // Line 2 Checkpoint Status Readout
+    this.hudCheckpointText = this.scene.add.text(370, pad.y, '', {
+      fontFamily: UI_CONFIG.FONT_FAMILY,
+      fontSize: '7.5px',
+      color: '#38bdf8',
+      stroke: '#000000',
+      strokeThickness: 3
+    }).setVisible(false);
+
     // Line 3: CONTROLS & SHORTCUT GUIDE (Primary: Equip: [Q], Fire: [E], Inv: [I], Weapons: [1-9], also supports Attack: [F] and Attack/Use: [E])
     this.guideText = this.scene.add.text(
       pad.x,
       pad.y + 42,
-      'Move: [A/D] | Jump: [Space/W] | Equip: [Q] | Fire: [E] | Inv: [I] | [1-9] Weapons | Pause: [ESC] | Attack: [F]',
+      'Move: [A/D] | Jump: [Space/W] | Super Jump: [X] | Equip: [Q] | Fire: [E] | Inv: [I] | [1-9] Weapons | Pause: [ESC]',
       {
         fontFamily: UI_CONFIG.BODY_FONT_FAMILY,
         fontSize: '11px',
@@ -300,12 +348,15 @@ export class UISystem {
       this.hudScoreText,
       this.hudCrystalsText,
       this.hudSectorText,
+      this.hudCheckpointText,
       settingsBtn,
       settingsBtnText,
       pauseBtn,
       pauseBtnText,
       this.hudStatusText,
+      this.hudComboText,
       this.hudWeaponText,
+      this.hudSuperJumpText,
       this.hudPowerUpText,
       this.guideText,
       this.telemetryText,
@@ -1772,95 +1823,172 @@ export class UISystem {
   updateHUD() {
     if (!this.hudContainer || !this.hudScoreText) return;
 
-    // Line 1: Score & Crystals
+    // Line 1: Score & Crystals (dirty-flagged)
     const score = this.scene.scoreSystem ? this.scene.scoreSystem.getScore() : 0;
     const crystals = this.scene.scoreSystem ? this.scene.scoreSystem.getCollectedCount() : 0;
     const totalCrystals = this.scene.scoreSystem ? this.scene.scoreSystem.getTotalCount() : 20;
 
-    const formattedScore = String(score).padStart(6, '0');
-    const formattedCrystals = `${String(crystals).padStart(2, '0')} / ${String(totalCrystals).padStart(2, '0')}`;
+    if (this._hudCache.score !== score) {
+      this._hudCache.score = score;
+      this.hudScoreText.setText(`SCORE: ${String(score).padStart(6, '0')}`);
+    }
+    if (this._hudCache.crystals !== crystals || this._hudCache.totalCrystals !== totalCrystals) {
+      this._hudCache.crystals = crystals;
+      this._hudCache.totalCrystals = totalCrystals;
+      this.hudCrystalsText.setText(`★ ${String(crystals).padStart(2, '0')} / ${String(totalCrystals).padStart(2, '0')}`);
+    }
 
-    this.hudScoreText.setText(`SCORE: ${formattedScore}`);
-    this.hudCrystalsText.setText(`★ ${formattedCrystals}`);
-
-    // Sector & Operative info
+    // Sector & Operative info (dirty-flagged)
     const secNum = this.scene.levelIndex || this.scene.currentLevelIndex || 1;
     const subNum = this.scene.subLevel || 1;
     const charName = this.scene.player && this.scene.player.characterProfile ? this.scene.player.characterProfile.getName().toUpperCase() : 'NOVA';
     if (this.hudSectorText) {
       const subTag = (subNum === 10) ? 'BOSS' : `${subNum}/10`;
-      this.hudSectorText.setText(`SEC ${secNum}-${subTag} • ${charName}`);
+      const fullSecTag = `SEC ${secNum}-${subTag} • ${charName}`;
+      if (this._hudCache.secTag !== fullSecTag) {
+        this._hudCache.secTag = fullSecTag;
+        this.hudSectorText.setText(fullSecTag);
+      }
     }
 
-    // Line 2: Health (Segmented Shields / HP Bar) & Lives
+    // Line 2: Health (Segmented Shields / HP Bar) & Lives (dirty-flagged)
     const hp = this.scene.healthSystem ? this.scene.healthSystem.getHealth() : 3;
     const maxHp = this.scene.healthSystem ? this.scene.healthSystem.getMaxHealth() : 3;
     const lives = this.scene.livesSystem ? this.scene.livesSystem.getLives() : 3;
 
-    let shieldBar = '';
-    const barSegments = (maxHp > 10) ? 10 : maxHp;
-    const filledSegments = (maxHp > 10) ? Math.round((hp / maxHp) * 10) : hp;
-    for (let i = 0; i < barSegments; i++) {
-      shieldBar += (i < filledSegments) ? '■' : '□';
+    if (this._hudCache.hp !== hp || this._hudCache.maxHp !== maxHp || this._hudCache.lives !== lives) {
+      this._hudCache.hp = hp;
+      this._hudCache.maxHp = maxHp;
+      this._hudCache.lives = lives;
+      let shieldBar = '';
+      const barSegments = (maxHp > 10) ? 10 : maxHp;
+      const filledSegments = (maxHp > 10) ? Math.round((hp / maxHp) * 10) : hp;
+      for (let i = 0; i < barSegments; i++) {
+        shieldBar += (i < filledSegments) ? '■' : '□';
+      }
+      this.hudStatusText.setText(`+ HEALTH: [${shieldBar}] ${hp}/${maxHp}  LIVES: ${lives}`);
+      this.hudStatusText.setColor('#22c55e');
     }
-    this.hudStatusText.setText(`+ HEALTH: [${shieldBar}] ${hp}/${maxHp}  LIVES: ${lives}`);
-    this.hudStatusText.setColor('#22c55e');
 
-    // Line 2b: Active Power-Up Readout
+    // Line 2b: Active Power-Up Readout (dirty-flagged)
     if (this.scene.powerUpSystem && this.scene.powerUpSystem.isPowerUpActive()) {
       const activeType = this.scene.powerUpSystem.getActivePowerUp();
       const config = POWERUP_CONFIG[activeType] || {};
       const remainingMs = this.scene.powerUpSystem.getRemainingTime();
       const remainingSec = (remainingMs / 1000).toFixed(1);
+      const puText = `${(config.name || activeType).toUpperCase()}: ${remainingSec}s`;
+      const puColor = config.colorHex || UI_CONFIG.COLOR_CYAN;
 
-      this.hudPowerUpText
-        .setText(`${(config.name || activeType).toUpperCase()}: ${remainingSec}s`)
-        .setColor(config.colorHex || UI_CONFIG.COLOR_CYAN);
-    } else {
-      this.hudPowerUpText
-        .setText('MODULE: --')
-        .setColor(UI_CONFIG.COLOR_MUTED);
+      if (this._hudCache.powerUpText !== puText || this._hudCache.powerUpColor !== puColor) {
+        this._hudCache.powerUpText = puText;
+        this._hudCache.powerUpColor = puColor;
+        this.hudPowerUpText.setText(puText).setColor(puColor);
+      }
+    } else if (this._hudCache.powerUpText !== 'MODULE: --') {
+      this._hudCache.powerUpText = 'MODULE: --';
+      this._hudCache.powerUpColor = UI_CONFIG.COLOR_MUTED;
+      this.hudPowerUpText.setText('MODULE: --').setColor(UI_CONFIG.COLOR_MUTED);
     }
 
-    // Line 2c: Active Weapon Readout
+    // Line 2c: Active Weapon Readout (dirty-flagged)
     if (this.hudWeaponText) {
       const activeWeapon = (this.scene.player && typeof this.scene.player.getWeapon === 'function')
         ? this.scene.player.getWeapon()
         : 'REVOLVER';
-      const catItem = INVENTORY_CATALOG.find(w => w.id === activeWeapon);
-      const slotNum = catItem ? catItem.slot : 1;
-      const wName = catItem ? catItem.name : activeWeapon;
-      this.hudWeaponText.setText(`WEAPON: [${slotNum}: ${wName.toUpperCase()}] [E]`);
+      if (this._hudCache.weapon !== activeWeapon) {
+        this._hudCache.weapon = activeWeapon;
+        const catItem = INVENTORY_CATALOG.find(w => w.id === activeWeapon);
+        const slotNum = catItem ? catItem.slot : 1;
+        const wName = catItem ? catItem.name : activeWeapon;
+        this.hudWeaponText.setText(`WEAPON: [${slotNum}: ${wName.toUpperCase()}] [E]`);
+      }
     }
 
-    // Arena Boss Health Bar update (3000 HP display with enrage indicator)
+    // Super Jump Status Indicator (dirty-flagged)
+    if (this.hudSuperJumpText && this.scene.player) {
+      if (typeof this.scene.player.isSuperJumpAvailable === 'function') {
+        const ready = this.scene.player.isSuperJumpAvailable();
+        const sjText = ready ? 'JUMP: [X] READY' : `JUMP: ${Math.round(this.scene.player.getSuperJumpCooldownRatio() * 100)}%`;
+        const sjColor = ready ? '#00f0ff' : '#64748b';
+        if (this._hudCache.superJumpText !== sjText) {
+          this._hudCache.superJumpText = sjText;
+          this.hudSuperJumpText.setText(sjText).setColor(sjColor);
+        }
+      }
+    }
+
+    // Combo Meter Status Indicator (dirty-flagged)
+    if (this.hudComboText) {
+      const combo = (this.scene.comboSystem && this.scene.comboSystem.getCurrentCombo() >= 2)
+        ? this.scene.comboSystem.getCurrentCombo()
+        : 0;
+      if (this._hudCache.comboVal !== combo) {
+        this._hudCache.comboVal = combo;
+        if (combo >= 2) {
+          this.hudComboText.setText(`COMBO: ${combo}x`).setVisible(true);
+        } else {
+          this.hudComboText.setVisible(false);
+        }
+      }
+    }
+
+    // Checkpoint Status Indicator (dirty-flagged)
+    if (this.hudCheckpointText) {
+      const hasCheckpoint = Boolean(this.scene.currentCheckpoint);
+      if (this._hudCache.checkpoint !== hasCheckpoint) {
+        this._hudCache.checkpoint = hasCheckpoint;
+        if (hasCheckpoint) {
+          this.hudCheckpointText.setText('📍 CHECKPOINT SAVED').setVisible(true);
+        } else {
+          this.hudCheckpointText.setVisible(false);
+        }
+      }
+    }
+
+    // Arena Boss Health Bar update (3000 HP display with enrage indicator, dirty-flagged)
     if (this.hudBossContainer) {
       const boss = this.scene.boss;
-      if (boss && boss.active && boss.state === 'ACTIVE') {
-        this.hudBossContainer.setVisible(true);
+      const isBossActive = Boolean(boss && boss.active && boss.state === 'ACTIVE');
+      if (isBossActive) {
+        if (!this._hudCache.bossVisible) {
+          this._hudCache.bossVisible = true;
+          this.hudBossContainer.setVisible(true);
+        }
         const bHp = Math.max(0, boss.currentHealth);
         const bMax = Math.max(1, boss.maxHealth);
         const bRatio = Math.max(0, Math.min(1, bHp / bMax));
         const enrageTag = boss.isEnraged ? ' ⚡ ENRAGED ⚡' : '';
-        this.hudBossText.setText(`⚔️ BOSS: ${boss.config.name}${enrageTag} ⚔️`);
-        this.hudBossText.setColor(boss.isEnraged ? '#ef4444' : (boss.config.colorHex || '#facc15'));
-        this.hudBossFill.width = Math.round(310 * bRatio);
-        const barColor = (bRatio <= 0.25) ? 0xef4444 : (bRatio <= 0.5 ? 0xf59e0b : (boss.config.colorNum || 0xef4444));
-        this.hudBossFill.setFillStyle(barColor, 1);
-        this.hudBossHpText.setText(`${bHp} / ${bMax} HP`);
-      } else {
+        const nameTag = `⚔️ BOSS: ${boss.config.name}${enrageTag} ⚔️`;
+        const nameColor = boss.isEnraged ? '#ef4444' : (boss.config.colorHex || '#facc15');
+
+        if (this._hudCache.bossNameTag !== nameTag) {
+          this._hudCache.bossNameTag = nameTag;
+          this.hudBossText.setText(nameTag).setColor(nameColor);
+        }
+        if (this._hudCache.bossHp !== bHp || this._hudCache.bossMaxHp !== bMax) {
+          this._hudCache.bossHp = bHp;
+          this._hudCache.bossMaxHp = bMax;
+          this.hudBossFill.width = Math.round(310 * bRatio);
+          const barColor = (bRatio <= 0.25) ? 0xef4444 : (bRatio <= 0.5 ? 0xf59e0b : (boss.config.colorNum || 0xef4444));
+          this.hudBossFill.setFillStyle(barColor, 1);
+          this.hudBossHpText.setText(`${bHp} / ${bMax} HP`);
+        }
+      } else if (this._hudCache.bossVisible) {
+        this._hudCache.bossVisible = false;
         this.hudBossContainer.setVisible(false);
       }
     }
   }
 
   /**
-   * Updates the telemetry readout in HUD
+   * Updates the telemetry readout in HUD (only renders if visible)
    * @param {string} text
    */
   updateTelemetry(text) {
     if (this.telemetryText) {
-      this.telemetryText.setText(text);
+      if (this.telemetryText.visible) {
+        this.telemetryText.setText(text);
+      }
       this.telemetryText.setVisible(false);
     }
   }
@@ -1937,10 +2065,14 @@ export class UISystem {
       });
     }
 
+    const rankGrade = stats.rank || 'S';
+    const rankColors = { S: '#facc15', A: '#38bdf8', B: '#00f0ff', C: '#94a3b8' };
+    const rankCol = rankColors[rankGrade] || '#facc15';
+
     if (this.completeRatingTitle) {
       this.completeRatingTitle
-        .setText(`${starMeta.badge}  ${starMeta.title}  •  ${starMeta.description}`)
-        .setColor(starMeta.color);
+        .setText(`[RANK: ${rankGrade}]  ${starMeta.badge}  ${starMeta.title}`)
+        .setColor(rankCol);
     }
 
     // Record score in ScoreboardSystem
@@ -1967,14 +2099,20 @@ export class UISystem {
     const enemyFormatted = `${String(stats.enemiesDefeated || 0).padStart(2, '0')} / ${String(stats.enemiesTotal || 5).padStart(2, '0')}`;
     const maxHp = this.scene.healthSystem ? this.scene.healthSystem.getMaxHealth() : 3;
     const shieldFormatted = `${stats.healthRemaining !== undefined ? stats.healthRemaining : 3} / ${maxHp}`;
-    const livesFormatted = stats.livesRemaining !== undefined ? stats.livesRemaining : 3;
+    const comboFormatted = `${stats.maxCombo || stats.combo || 1}x`;
+    const deathsFormatted = String(stats.deaths || 0);
+    const timeFormatted = stats.timeFormatted || stats.time || '01:15';
+    const secretsFormatted = `${stats.secretsFound || 0} / ${stats.secretsTotal || 1}`;
 
     this.completeStatsText.setText(
-      `FINAL SCORE:        ${scoreFormatted}\n` +
-      `STAR CRYSTALS:      ${crystalFormatted}\n` +
+      `SCORE:              ${scoreFormatted}\n` +
       `ENEMIES DEFEATED:   ${enemyFormatted}\n` +
-      `SHIELD REMAINING:   ${shieldFormatted}\n` +
-      `LIVES REMAINING:    ${livesFormatted}`
+      `CRYSTALS COLLECTED: ${crystalFormatted}\n` +
+      `COMBO:              ${comboFormatted}\n` +
+      `DEATHS:             ${deathsFormatted}\n` +
+      `TIME:               ${timeFormatted}\n` +
+      `SECRETS FOUND:      ${secretsFormatted}\n` +
+      `HEALTH REMAINING:   ${shieldFormatted}`
     );
 
     this.fixContainerInputScrollFactor(this.levelCompleteContainer);

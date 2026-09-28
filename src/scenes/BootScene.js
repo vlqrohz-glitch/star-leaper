@@ -759,6 +759,116 @@ export class BootScene extends Phaser.Scene {
     db.generateTexture('dynamite_bandit', 24, 26);
     db.destroy();
 
+    // 7b. Small Walker (20x18 Agile Two-Legged Drone)
+    const sw = this.make.graphics({ x: 0, y: 0, add: false });
+    sw.fillStyle(0x0284c7, 1);
+    sw.fillRoundedRect(3, 2, 14, 10, 2);
+    sw.fillStyle(0x38bdf8, 1);
+    sw.fillRect(8, 5, 8, 3);
+    sw.fillStyle(0x0f172a, 1);
+    sw.fillRect(4, 12, 3, 5);
+    sw.fillRect(13, 12, 3, 5);
+    sw.generateTexture('small_walker', 20, 18);
+    sw.destroy();
+
+    // 7c. Small Flyer (20x18 Dual-Rotor Aerial Drone)
+    const sf = this.make.graphics({ x: 0, y: 0, add: false });
+    sf.fillStyle(0x7c3aed, 1);
+    sf.fillCircle(10, 9, 6);
+    sf.fillStyle(0xc084fc, 1);
+    sf.fillCircle(10, 9, 3);
+    sf.fillStyle(0x475569, 1);
+    sf.fillRect(2, 2, 16, 2);
+    sf.fillRect(4, 1, 3, 3);
+    sf.fillRect(13, 1, 3, 3);
+    sf.generateTexture('small_flyer', 20, 18);
+    sf.destroy();
+
+    // 7d. Charger (24x20 Armored Ramming Mech)
+    const chg = this.make.graphics({ x: 0, y: 0, add: false });
+    chg.fillStyle(0x991b1b, 1);
+    chg.fillRoundedRect(2, 4, 20, 12, 3);
+    chg.fillStyle(0xef4444, 1);
+    chg.fillTriangle(22, 6, 22, 14, 24, 10); // Horn/cowl
+    chg.fillStyle(0xfde047, 1);
+    chg.fillCircle(16, 8, 2);
+    chg.fillStyle(0x1e293b, 1);
+    chg.fillRect(4, 15, 4, 4);
+    chg.fillRect(14, 15, 4, 4);
+    chg.generateTexture('charger', 24, 20);
+    chg.destroy();
+
+    // 7e. Shielded Enemy (24x22 Heavy Guard Drone with Forcefield)
+    const se = this.make.graphics({ x: 0, y: 0, add: false });
+    se.fillStyle(0x1e293b, 1);
+    se.fillRoundedRect(2, 3, 16, 14, 3);
+    se.fillStyle(0x06b6d4, 1);
+    se.fillCircle(10, 8, 3.5);
+    se.fillStyle(0x00f0ff, 0.85);
+    se.fillRect(18, 1, 4, 18); // Forward shield projector
+    se.fillStyle(0x334155, 1);
+    se.fillRect(4, 17, 4, 4);
+    se.fillRect(11, 17, 4, 4);
+    se.generateTexture('shielded_enemy', 24, 22);
+    se.destroy();
+
+    // 7f. Fast Enemy (20x16 Streamlined Needle Skitterer)
+    const fe = this.make.graphics({ x: 0, y: 0, add: false });
+    fe.fillStyle(0xeab308, 1);
+    fe.fillTriangle(2, 8, 18, 2, 18, 14);
+    fe.fillStyle(0xfef08a, 1);
+    fe.fillCircle(12, 8, 2.5);
+    fe.fillStyle(0xca8a04, 1);
+    fe.fillRect(3, 13, 3, 3);
+    fe.fillRect(10, 13, 3, 3);
+    fe.generateTexture('fast_enemy', 20, 16);
+    fe.destroy();
+
+    // 7g. Mini Elite (28x26 Heavy Cyber Captain)
+    const me = this.make.graphics({ x: 0, y: 0, add: false });
+    me.fillStyle(0x312e81, 1);
+    me.fillRoundedRect(3, 5, 22, 16, 4);
+    me.lineStyle(2, 0xfacc15, 1); // Gold command trim
+    me.strokeRoundedRect(3, 5, 22, 16, 4);
+    me.fillStyle(0xec4899, 1);
+    me.fillCircle(14, 11, 4);
+    me.fillStyle(0xffffff, 1);
+    me.fillCircle(14, 11, 1.8);
+    // Shoulder crests
+    me.fillStyle(0xf59e0b, 1);
+    me.fillTriangle(4, 5, 8, 1, 10, 5);
+    me.fillTriangle(18, 5, 20, 1, 24, 5);
+    me.generateTexture('mini_elite', 28, 26);
+    me.destroy();
+
+    // 7h. Checkpoint Beacon (24x36 Holographic Spire)
+    const cpb = this.make.graphics({ x: 0, y: 0, add: false });
+    cpb.fillStyle(0x334155, 1);
+    cpb.fillRect(10, 10, 4, 26);
+    cpb.fillStyle(0x1e293b, 1);
+    cpb.fillRect(6, 32, 12, 4);
+    cpb.fillStyle(0xf59e0b, 0.8);
+    cpb.fillCircle(12, 8, 6);
+    cpb.fillStyle(0xfde047, 1);
+    cpb.fillCircle(12, 8, 3);
+    cpb.generateTexture('checkpoint_beacon', 24, 36);
+    cpb.destroy();
+
+    // 7i. Checkpoint Active (24x36 Cyan/Gold Active Spire)
+    const cpa = this.make.graphics({ x: 0, y: 0, add: false });
+    cpa.fillStyle(0x38bdf8, 1);
+    cpa.fillRect(10, 10, 4, 26);
+    cpa.fillStyle(0x0f172a, 1);
+    cpa.fillRect(6, 32, 12, 4);
+    cpa.fillStyle(0x00f0ff, 0.95);
+    cpa.fillCircle(12, 8, 7);
+    cpa.fillStyle(0xffffff, 1);
+    cpa.fillCircle(12, 8, 3.5);
+    cpa.lineStyle(1.5, 0x38bdf8, 0.8);
+    cpa.strokeCircle(12, 8, 10);
+    cpa.generateTexture('checkpoint_active', 24, 36);
+    cpa.destroy();
+
     // 8. Bullet Projectile (12x6 Glowing Slug)
     const bp = this.make.graphics({ x: 0, y: 0, add: false });
     bp.fillStyle(0xfde047, 1);

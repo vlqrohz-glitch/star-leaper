@@ -409,9 +409,22 @@ export function createBossArenaData(sector = 1) {
       // Center high dodging platform
       { x: 680, y: 210, width: 180, height: 20, type: platformType },
 
+      // Secret high observation ledge (Super Jump access)
+      { x: 680, y: 110, width: 90, height: 16, type: platformType },
+
       // Right vantage perches
       { x: 1020, y: 240, width: 120, height: 20, type: theme.platformType },
       { x: 1160, y: 320, width: 130, height: 20, type: theme.platformType }
+    ],
+
+    // Mid-arena checkpoint for fast respawn in boss fight
+    checkpoints: [
+      { x: 180, y: 340 }
+    ],
+
+    // Secret area on the highest perch rewarding Super Jump agility
+    secrets: [
+      { x: 680, y: 80, width: 80, height: 50, bonusScore: 1000, bonusText: 'ZENITH OVERVIEW DISCOVERED!' }
     ],
 
     // Arena crystals for score and recovery
@@ -421,6 +434,7 @@ export function createBossArenaData(sector = 1) {
       { x: 620, y: 160 },
       { x: 680, y: 160 },
       { x: 740, y: 160 },
+      { x: 680, y: 75 }, // Secret cache crystal
       { x: 1020, y: 190 },
       { x: 1160, y: 270 },
       { x: 480, y: 380 },
@@ -708,13 +722,42 @@ export function createSubLevelData(sector = 1, subLevel = 2) {
     collectibles.push({ x: goalPlat.x + 20, y: goalPlat.y - 55 });
   }
 
-  // Enemies (4 to 8 patrolling hostiles with health bars)
+  // Secret area reachable via Super Jump on high ledge
+  const secretX = Math.round(worldWidth * 0.68);
+  platforms.push({ x: secretX, y: 120, width: 80, height: 16, type: platformType });
+  collectibles.push({ x: secretX - 20, y: 85 });
+  collectibles.push({ x: secretX + 20, y: 85 });
+
+  const checkpoints = [
+    { x: Math.round(worldWidth * 0.52), y: 340 }
+  ];
+
+  const secrets = [
+    { x: secretX, y: 95, width: 70, height: 60, bonusScore: 500, bonusText: 'ANCIENT SECRET CACHE!' }
+  ];
+
+  // Enemies (dynamic small enemy archetypes & sector guardians)
   const enemies = [];
   const enemyCount = 4 + Math.floor(subLevel / 2);
   for (let e = 0; e < enemyCount; e++) {
     const ex = Math.round(420 + (e * (worldWidth - 720) / enemyCount));
     const ey = 390 - ((e % 3) * 60);
-    const enemyType = (e % 2 === 0) ? theme.primaryEnemy : theme.secondaryEnemy;
+    let enemyType;
+    if (e === 0) {
+      enemyType = theme.primaryEnemy;
+    } else if (e === 1) {
+      enemyType = 'SMALL_WALKER';
+    } else if (e === 2) {
+      enemyType = 'SMALL_FLYER';
+    } else if (e === 3) {
+      enemyType = (subLevel >= 4) ? 'CHARGER' : 'FAST_ENEMY';
+    } else if (e === 4) {
+      enemyType = (subLevel >= 5) ? 'SHIELDED_ENEMY' : theme.secondaryEnemy;
+    } else if (e === 5) {
+      enemyType = (subLevel >= 7) ? 'MINI_ELITE' : 'FAST_ENEMY';
+    } else {
+      enemyType = (e % 2 === 0) ? theme.primaryEnemy : theme.secondaryEnemy;
+    }
     enemies.push({ x: ex, y: ey, type: enemyType });
   }
 
@@ -745,6 +788,8 @@ export function createSubLevelData(sector = 1, subLevel = 2) {
     collectibles,
     enemies,
     powerUps,
+    checkpoints,
+    secrets,
     movingPlatforms,
     fallingPlatforms,
     gravityZones,

@@ -58,6 +58,16 @@ export const LEVEL_2_DATA = {
     { x: 2000, y: 330, width: 96, height: 20, rangeX: 50, rangeY: 0, speed: 55 }
   ],
 
+  // Checkpoints: Mid-level station hub
+  checkpoints: [
+    { x: 1200, y: 210 }
+  ],
+
+  // Secret Areas: High gantry cache reached via Super Jump
+  secrets: [
+    { x: 1200, y: 110, width: 70, height: 60, bonusScore: 500, bonusText: 'GENERATOR OVERHANG DISCOVERED!' }
+  ],
+
   // Low-gravity field helping player ascend to the generator deck
   gravityZones: [
     { x: 650, y: 320, width: 220, height: 170, gravityScale: 0.35 }

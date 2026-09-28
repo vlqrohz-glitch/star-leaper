@@ -14,7 +14,9 @@ export class InputSystem {
       equip: Phaser.Input.Keyboard.KeyCodes.Q,
       use: Phaser.Input.Keyboard.KeyCodes.E,
       attack: Phaser.Input.Keyboard.KeyCodes.F,
-      inventory: Phaser.Input.Keyboard.KeyCodes.I
+      inventory: Phaser.Input.Keyboard.KeyCodes.I,
+      superJumpX: Phaser.Input.Keyboard.KeyCodes.X,
+      superJumpV: Phaser.Input.Keyboard.KeyCodes.V
     });
 
     // 1-9 Number Key Mapping for Inventory Weapon Slots
@@ -38,6 +40,8 @@ export class InputSystem {
       jump: false,
       jumpJustPressed: false,
       jumpJustReleased: false,
+      superJump: false,
+      superJumpJustPressed: false,
       equip: false,
       equipJustPressed: false,
       inventory: false,
@@ -87,6 +91,18 @@ export class InputSystem {
       this.touchState.jumpJustReleased = false;
     }
     return justReleased;
+  }
+
+  isSuperJumpJustPressed() {
+    const keyJustPressed = (this.wasd.superJumpX && Phaser.Input.Keyboard.JustDown(this.wasd.superJumpX)) ||
+                           (this.wasd.superJumpV && Phaser.Input.Keyboard.JustDown(this.wasd.superJumpV)) ||
+                           this.touchState.superJumpJustPressed;
+    if (this.touchState.superJumpJustPressed) {
+      this.touchState.superJumpJustPressed = false;
+    }
+    // Also trigger if holding Down + pressing Jump
+    const downAndJump = this.isDown() && this.isJumpJustPressed();
+    return Boolean(keyJustPressed || downAndJump);
   }
 
   isAttack() {

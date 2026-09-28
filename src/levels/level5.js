@@ -47,6 +47,16 @@ export const LEVEL_5_DATA = {
   ],
 
   // Energy Gates (Core Sector 5 Mechanic: timed laser barriers)
+  // Checkpoints: Mid-level Chrono Sanctum
+  checkpoints: [
+    { x: 1200, y: 220 }
+  ],
+
+  // Secret Areas: High Chrono Archive
+  secrets: [
+    { x: 1200, y: 100, width: 70, height: 60, bonusScore: 500, bonusText: 'CHRONO ARCHIVE DISCOVERED!' }
+  ],
+
   energyGates: [
     { x: 620, y: 310, activeTime: 2000, inactiveTime: 1800, initialActive: true },
     { x: 1200, y: 190, activeTime: 2200, inactiveTime: 1600, initialActive: false },

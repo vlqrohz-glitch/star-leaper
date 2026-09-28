@@ -17,6 +17,8 @@ $suites = @(
     "test_shooting_matrix.ps1",
     "test_low_gravity.ps1",
     "validate_tabs.ps1",
+    "validate_audit_and_expansion.ps1",
+    "validate_performance.ps1",
     "validate_netlify_deploy.ps1"
 )
 
@@ -29,9 +31,9 @@ foreach ($s in $suites) {
         Write-Error "Suite $s failed!"
     }
     Stop-Process -Name chrome -Force -ErrorAction SilentlyContinue
-    Start-Sleep -Milliseconds 800
+    Start-Sleep -Milliseconds 1500
 }
 
 Write-Host "`n=======================================================" -ForegroundColor Green
-Write-Host "     ALL 14 TEST SUITES PASSED (350+ ASSERTIONS)       " -ForegroundColor Green
+Write-Host "     ALL 19 TEST SUITES PASSED (435+ ASSERTIONS)       " -ForegroundColor Green
 Write-Host "=======================================================" -ForegroundColor Green

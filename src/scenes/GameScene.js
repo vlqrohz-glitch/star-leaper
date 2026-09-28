@@ -6,6 +6,14 @@ import { RiftHopper } from '../entities/RiftHopper.js';
 import { NebulaWisp } from '../entities/NebulaWisp.js';
 import { Gunslinger } from '../entities/Gunslinger.js';
 import { DynamiteBandit } from '../entities/DynamiteBandit.js';
+import { SmallWalker } from '../entities/SmallWalker.js';
+import { SmallFlyer } from '../entities/SmallFlyer.js';
+import { Charger } from '../entities/Charger.js';
+import { ShieldedEnemy } from '../entities/ShieldedEnemy.js';
+import { FastEnemy } from '../entities/FastEnemy.js';
+import { MiniElite } from '../entities/MiniElite.js';
+import { Checkpoint } from '../entities/Checkpoint.js';
+import { ComboSystem } from '../systems/ComboSystem.js';
 import { MovingPlatform } from '../entities/MovingPlatform.js';
 import { FallingPlatform } from '../entities/FallingPlatform.js';
 import { LaunchPad } from '../entities/LaunchPad.js';
@@ -32,6 +40,7 @@ import { UISystem } from '../systems/UISystem.js';
 import { AudioSystem } from '../systems/AudioSystem.js';
 import { FeedbackSystem } from '../systems/FeedbackSystem.js';
 import { ParallaxBackgroundSystem } from '../systems/ParallaxBackgroundSystem.js';
+import { PerformanceMonitor } from '../systems/PerformanceMonitor.js';
 import { AUDIO_KEYS, MUSIC_STATES } from '../config/audioConfig.js';
 import { UIState } from '../config/uiConfig.js';
 import { getLevelData } from '../levels/index.js';
@@ -60,6 +69,10 @@ export class GameScene extends Phaser.Scene {
     this.nearbyWeaponPickup = null;
     this.boss = null;
     this.isAdvancingLevel = false;
+    this.currentCheckpoint = null;
+    this.secretsFound = 0;
+    this.deathsCount = 0;
+    this.levelStartTime = 0;
   }
 
   create() {
@@ -93,14 +106,26 @@ export class GameScene extends Phaser.Scene {
     this.livesSystem = new LivesSystem(this);
     this.levelCompletionSystem = new LevelCompletionSystem(this);
     this.powerUpSystem = new PowerUpSystem(this);
+    this.comboSystem = new ComboSystem(this);
+    this.levelStartTime = this.time ? this.time.now : Date.now();
 
-    // 7. Spawn Collectibles, Enemies & Power-Ups from Level Data
+    // 7. Spawn Collectibles, Enemies, Power-Ups, Checkpoints & Secret Areas
     this.createCollectibles();
     this.createEnemies();
     this.createPowerUps();
+    this.createCheckpoints();
+    this.createSecretAreas();
 
     // 8. Instantiate Player at Configured Spawn Position with Selected Operative
     this.player = new Player(this, this.levelData.spawn.x, this.levelData.spawn.y, this.characterId);
+
+    // Final Level of Final Sector: Unlock access to ALL available weapons
+    if ((this.levelData.isBossLevel && this.levelIndex >= 6) || (this.levelIndex >= 6 && this.subLevel >= 10)) {
+      this.player.unlockedWeapons = INVENTORY_CATALOG.map(w => w.id);
+      this.time.delayedCall(1200, () => {
+        this.spawnArsenalUnlockedBanner();
+      });
+    }
 
     // Spawn equipped companion pet if active
     const equippedPet = ShopSystem.getEquippedPet();
@@ -217,6 +242,25 @@ export class GameScene extends Phaser.Scene {
     this.physics.add.overlap(this.player, this.goal, () => {
       this.handleGoalReached();
     });
+
+    // Player <-> Checkpoints
+    if (this.checkpoints && this.checkpoints.length > 0) {
+      this.physics.add.overlap(this.player, this.checkpoints, (player, cp) => {
+        if (!cp.isActivated && cp.activate()) {
+          this.currentCheckpoint = { x: cp.x, y: cp.y - 12 };
+          if (this.uiSystem) {
+            this.uiSystem.setCheckpointStatus('CHECKPOINT SAVED');
+          }
+        }
+      });
+    }
+
+    // Player <-> Secret Areas
+    if (this.secretAreas && this.secretAreas.length > 0) {
+      this.physics.add.overlap(this.player, this.secretAreas, (player, zone) => {
+        this.handleSecretDiscovered(zone);
+      });
+    }
 
     // 10. Input System
     this.inputSystem = new InputSystem(this);
@@ -336,7 +380,7 @@ export class GameScene extends Phaser.Scene {
       }
     });
 
-    // Clean up input listeners on scene shutdown to avoid accumulating duplicate listeners on restart
+    // Clean up input listeners and scene events on scene shutdown to avoid accumulating duplicate listeners on restart
     this.events.once('shutdown', () => {
       this.input.removeAllListeners();
       if (this.startKeyEnter) this.startKeyEnter.removeAllListeners();
@@ -351,6 +395,28 @@ export class GameScene extends Phaser.Scene {
       if (this.levelSelectKey) this.levelSelectKey.removeAllListeners();
       if (this.muteKey) this.muteKey.removeAllListeners();
       if (this.cheatKey) this.cheatKey.removeAllListeners();
+
+      // Clean up custom gameplay events to avoid duplicate listeners on restart
+      this.events.off('HEALTH_CHANGED');
+      this.events.off('POWERUP_COLLECTED');
+      this.events.off('POWERUP_ACTIVATED');
+      this.events.off('POWERUP_EXPIRED');
+      this.events.off('PLAYER_DOUBLE_JUMP');
+      this.events.off('BOSS_DEFEATED');
+      this.events.off('LEVEL_COMPLETE');
+      this.events.off('PLAY_SFX');
+
+      if (this.parallaxSystem) {
+        this.parallaxSystem.destroy();
+      }
+      if (this.audioSystem) {
+        this.audioSystem.reset();
+      }
+      if (this.perfMonitor) {
+        this.perfMonitor.destroy();
+        this.perfMonitor = null;
+      }
+      this.tweens.killAll();
     });
 
     // 15. Camera Setup (Smooth horizontal follow with bounded viewport)
@@ -372,6 +438,10 @@ export class GameScene extends Phaser.Scene {
     this.audioSystem.initialize(this);
     this.feedbackSystem = new FeedbackSystem(this);
     this.feedbackSystem.initialize(this);
+
+    // 18. Lightweight Developer Performance Monitoring System [F3]
+    this.perfMonitor = new PerformanceMonitor(this);
+    this.perfMonitor.initialize();
 
     // Mute Toggle Key ('M')
     this.muteKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.M);
@@ -682,6 +752,18 @@ export class GameScene extends Phaser.Scene {
           enemy = new Gunslinger(this, e.x, e.y);
         } else if (e.type === 'DYNAMITE_BANDIT') {
           enemy = new DynamiteBandit(this, e.x, e.y);
+        } else if (e.type === 'SMALL_WALKER') {
+          enemy = new SmallWalker(this, e.x, e.y);
+        } else if (e.type === 'SMALL_FLYER') {
+          enemy = new SmallFlyer(this, e.x, e.y);
+        } else if (e.type === 'CHARGER') {
+          enemy = new Charger(this, e.x, e.y);
+        } else if (e.type === 'SHIELDED_ENEMY') {
+          enemy = new ShieldedEnemy(this, e.x, e.y);
+        } else if (e.type === 'FAST_ENEMY') {
+          enemy = new FastEnemy(this, e.x, e.y);
+        } else if (e.type === 'MINI_ELITE') {
+          enemy = new MiniElite(this, e.x, e.y);
         } else {
           enemy = new Enemy(this, e.x, e.y);
         }
@@ -719,6 +801,98 @@ export class GameScene extends Phaser.Scene {
         const powerUp = new PowerUp(this, item.x, item.y, item.type);
         this.powerUps.add(powerUp);
       }
+    }
+  }
+
+  createCheckpoints() {
+    this.checkpoints = [];
+
+    if (this.levelData.checkpoints && Array.isArray(this.levelData.checkpoints)) {
+      for (const cp of this.levelData.checkpoints) {
+        const checkpoint = new Checkpoint(this, cp.x, cp.y);
+        this.checkpoints.push(checkpoint);
+      }
+    }
+  }
+
+  createSecretAreas() {
+    this.secretAreas = [];
+
+    if (this.levelData.secrets && Array.isArray(this.levelData.secrets)) {
+      this.levelData.secrets.forEach((sec, idx) => {
+        const zone = this.add.zone(sec.x, sec.y, sec.width || 48, sec.height || 48);
+        this.physics.add.existing(zone, true);
+        zone.secretIndex = idx;
+        zone.bonusScore = sec.bonusScore || 500;
+        zone.bonusText = sec.bonusText || 'SECRET DISCOVERED!';
+        zone.isDiscovered = false;
+        this.secretAreas.push(zone);
+      });
+    }
+  }
+
+  handleSecretDiscovered(zone) {
+    if (!zone || zone.isDiscovered) return;
+    zone.isDiscovered = true;
+    this.secretsFound = (this.secretsFound || 0) + 1;
+
+    if (this.scoreSystem) {
+      this.scoreSystem.addScore(zone.bonusScore);
+    }
+    if (this.audioSystem) {
+      this.audioSystem.playSFX('POWERUP_COLLECT');
+    }
+    if (this.cameras && this.cameras.main) {
+      this.cameras.main.flash(200, 255, 230, 80);
+    }
+
+    const banner = this.add.text(zone.x, zone.y - 20, `★ ${zone.bonusText} +${zone.bonusScore} ★`, {
+      fontFamily: '"Press Start 2P", monospace',
+      fontSize: '8px',
+      color: '#ffd700',
+      stroke: '#000000',
+      strokeThickness: 3
+    }).setOrigin(0.5).setDepth(25);
+
+    this.tweens.add({
+      targets: banner,
+      y: banner.y - 30,
+      alpha: 0,
+      duration: 1600,
+      ease: 'Power1',
+      onComplete: () => banner.destroy()
+    });
+  }
+
+  spawnArsenalUnlockedBanner() {
+    if (this.uiSystem && typeof this.uiSystem.showNotification === 'function') {
+      this.uiSystem.showNotification('★ ALL WEAPONS UNLOCKED FOR FINAL BATTLE! ★', 2500);
+    } else {
+      const banner = this.add.text(400, 110, '★ ALL WEAPONS UNLOCKED! ★\nPRESS 1-9 OR TAB TO SWITCH', {
+        fontFamily: '"Press Start 2P", monospace',
+        fontSize: '9px',
+        color: '#ffdd00',
+        stroke: '#000000',
+        strokeThickness: 3,
+        align: 'center'
+      }).setOrigin(0.5).setScrollFactor(0).setDepth(30);
+
+      this.tweens.add({
+        targets: banner,
+        scaleX: 1.1,
+        scaleY: 1.1,
+        duration: 200,
+        yoyo: true,
+        repeat: 3,
+        onComplete: () => {
+          this.tweens.add({
+            targets: banner,
+            alpha: 0,
+            duration: 800,
+            onComplete: () => banner.destroy()
+          });
+        }
+      });
     }
   }
 
@@ -875,17 +1049,54 @@ export class GameScene extends Phaser.Scene {
   handleBulletBossHit(bullet, boss) {
     if (!bullet || !boss || boss.state === 'DEFEATED' || !bullet.active) return;
     const rawDmg = bullet.damage || 15;
-    // Scale weapon bullet damage smoothly into the 50-200 range:
-    // Base weapons (10-15) -> 50-70 damage
-    // Mid weapons (28-35) -> 90-125 damage
-    // Heavy weapons (40-60) -> 140-185 damage
-    // Hyper Laser (50+) -> 175-200 damage
+    const weapon = bullet.weaponType || 'REVOLVER';
+
+    let dmgMultiplier = 1.0;
+
+    // Boss Weapon Interactions:
+    // 1. Shotgun: massive close-range devastation
+    if (weapon === 'SHOTGUN' && this.player) {
+      const dist = Math.abs(this.player.x - boss.x);
+      if (dist < 135) {
+        dmgMultiplier = 1.45;
+        this.spawnDamagePopup(boss.x, boss.y - 34, 0, false, 'POINT BLANK! +45%');
+      }
+    }
+
+    // 2. Chrono Cannon: slows boss movement speed by 40%
+    if (weapon === 'CHRONO_WARP') {
+      boss.patrolSpeed = Math.max(25, boss.patrolSpeed * 0.6);
+      this.time.delayedCall(1800, () => {
+        if (boss && boss.active && boss.config) {
+          boss.patrolSpeed = boss.config.speed;
+        }
+      });
+      this.spawnDamagePopup(boss.x, boss.y - 34, 0, false, 'SLOWED! -40% SPD');
+    }
+
+    // 3. Dynamite / Cluster Bomb: stagger interrupt chance
+    if ((weapon === 'DYNAMITE_LAUNCHER' || weapon === 'CLUSTER_BOMB') && !boss.isStaggered && Math.random() < 0.4) {
+      if (typeof boss.triggerStagger === 'function') {
+        boss.triggerStagger(1.8);
+      }
+    }
+
+    // 4. Aegis Blaster: destroys incoming projectiles within blast zone
+    if (weapon === 'AEGIS_BLASTER' && this.enemyProjectiles) {
+      this.enemyProjectiles.getChildren().forEach(p => {
+        if (p.active && Phaser.Math.Distance.Between(bullet.x, bullet.y, p.x, p.y) < 80) {
+          if (p.explode) p.explode(false);
+          else p.destroy();
+        }
+      });
+    }
+
     const scaledDmg = Phaser.Math.Clamp(
-      Math.round(45 + (rawDmg * 2.4) + Phaser.Math.Between(0, 15)),
+      Math.round((45 + (rawDmg * 2.4) + Phaser.Math.Between(0, 15)) * dmgMultiplier),
       50,
       200
     );
-    const actualDmg = boss.takeDamage(scaledDmg);
+    const actualDmg = boss.takeDamage(scaledDmg, weapon);
     const popupDmg = actualDmg || scaledDmg;
     const knockDir = bullet.dir || (bullet.x < boss.x ? 1 : -1);
     this.spawnDamagePopup(boss.x, boss.y - 20, popupDmg, popupDmg >= 150);
@@ -950,12 +1161,26 @@ export class GameScene extends Phaser.Scene {
     this.goal.trigger();
     this.player.setVelocity(0, 0);
 
+    const elapsedMs = Math.max(1000, (this.time ? this.time.now : Date.now()) - (this.levelStartTime || 0));
+    const totalSec = Math.floor(elapsedMs / 1000);
+    const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+    const secs = String(totalSec % 60).padStart(2, '0');
+    const timeFormatted = `${mins}:${secs}`;
+
     const stats = {
       score: this.scoreSystem.getScore(),
       crystalsCollected: this.scoreSystem.getCollectedCount(),
       crystalsTotal: this.scoreSystem.getTotalCount(),
       enemiesDefeated: this.enemies.getChildren().filter(e => e.getState && e.getState() === 'DEFEATED').length,
       enemiesTotal: this.enemies.getChildren().length,
+      combo: this.comboSystem ? this.comboSystem.getMaxCombo() : 1,
+      maxCombo: this.comboSystem ? this.comboSystem.getMaxCombo() : 1,
+      deaths: this.deathsCount || 0,
+      time: timeFormatted,
+      timeFormatted: timeFormatted,
+      timeElapsed: totalSec,
+      secretsFound: this.secretsFound || 0,
+      secretsTotal: (this.levelData.secrets ? this.levelData.secrets.length : 1),
       livesRemaining: this.livesSystem.getLives(),
       healthRemaining: this.healthSystem.getHealth()
     };
@@ -989,12 +1214,15 @@ export class GameScene extends Phaser.Scene {
     }
 
     this.cameras.main.flash(250, 255, 30, 60);
+    this.deathsCount = (this.deathsCount || 0) + 1;
     this.livesSystem.loseLife();
 
     if (this.livesSystem.hasLivesRemaining()) {
       this.player.lifeState = LifeState.RESPAWNING;
       this.time.delayedCall(HEALTH_CONFIG.RESPAWN_DELAY, () => {
-        this.player.reset(this.levelData.spawn.x, this.levelData.spawn.y);
+        const respawnX = this.currentCheckpoint ? this.currentCheckpoint.x : this.levelData.spawn.x;
+        const respawnY = this.currentCheckpoint ? this.currentCheckpoint.y : this.levelData.spawn.y;
+        this.player.reset(respawnX, respawnY);
         this.healthSystem.reset();
         this.player.setPostRespawnInvulnerability();
         this.audioSystem.playSFX(AUDIO_KEYS.PLAYER_RESPAWN);
@@ -1128,6 +1356,13 @@ export class GameScene extends Phaser.Scene {
     this.collectibles.getChildren().forEach(c => c.reset && c.reset());
     this.enemies.getChildren().forEach(e => e.reset && e.reset());
     this.powerUps.getChildren().forEach(p => p.reset && p.reset());
+    if (this.checkpoints) this.checkpoints.forEach(cp => cp.reset && cp.reset());
+    if (this.secretAreas) this.secretAreas.forEach(sa => { sa.isDiscovered = false; });
+    this.currentCheckpoint = null;
+    this.secretsFound = 0;
+    this.deathsCount = 0;
+    this.levelStartTime = this.time ? this.time.now : Date.now();
+    if (this.comboSystem) this.comboSystem.reset();
     if (this.movingPlatforms) this.movingPlatforms.getChildren().forEach(mp => mp.reset && mp.reset());
     if (this.fallingPlatforms) this.fallingPlatforms.getChildren().forEach(fp => fp.reset && fp.reset());
     if (this.energyGates) this.energyGates.getChildren().forEach(eg => eg.reset && eg.reset());
@@ -1225,6 +1460,10 @@ export class GameScene extends Phaser.Scene {
   }
 
   update(time, delta) {
+    if (this.perfMonitor) {
+      this.perfMonitor.update(time, delta);
+    }
+
     if (!this.player || !this.inputSystem || !this.uiSystem) return;
 
     // Freeze if Paused
@@ -1253,17 +1492,23 @@ export class GameScene extends Phaser.Scene {
       this.player.setVelocity(0, 0);
     }
 
-    // Magnet Core perk: pulls nearby crystals towards the player
+    // Magnet Core perk: pulls nearby crystals towards the player (optimized with broad-phase AABB & distSq)
     const perk = ShopSystem.getEquippedPerk();
     if (perk && perk.id === 'magnet_core' && this.collectibles && !this.uiSystem.isTitleActive() && !this.isGameOver) {
       const magnetRadius = (perk.statModifier && perk.statModifier.magnetRadius) || 120;
+      const magnetRadiusSq = magnetRadius * magnetRadius;
       const px = this.player.x;
       const py = this.player.y;
       this.collectibles.getChildren().forEach(crystal => {
         if (crystal.active && crystal.state === 'ACTIVE') {
-          const dist = Phaser.Math.Distance.Between(px, py, crystal.x, crystal.y);
-          if (dist < magnetRadius && dist > 10) {
-            const angle = Phaser.Math.Angle.Between(crystal.x, crystal.y, px, py);
+          const dx = crystal.x - px;
+          if (Math.abs(dx) > magnetRadius) return;
+          const dy = crystal.y - py;
+          if (Math.abs(dy) > magnetRadius) return;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < magnetRadiusSq && distSq > 100) {
+            const dist = Math.sqrt(distSq);
+            const angle = Math.atan2(py - crystal.y, px - crystal.x);
             const pullSpeed = 160 * (1 - dist / magnetRadius);
             crystal.x += Math.cos(angle) * (pullSpeed * (delta / 1000));
             crystal.y += Math.sin(angle) * (pullSpeed * (delta / 1000));
@@ -1314,10 +1559,15 @@ export class GameScene extends Phaser.Scene {
     // HUD update
     this.uiSystem.updateHUD();
 
-    // Enemies update
+    // Combo system update
+    if (this.comboSystem && !this.isGameOver && !this.levelCompletionSystem.isLevelComplete()) {
+      this.comboSystem.update(delta / 1000);
+    }
+
+    // Enemies update (skips defeated/inactive enemies)
     if (!this.isGameOver && !this.levelCompletionSystem.isLevelComplete()) {
       this.enemies.getChildren().forEach(enemy => {
-        if (enemy.active && enemy.update) {
+        if (enemy.active && enemy.update && enemy.state !== 'DEFEATED') {
           enemy.update(delta);
         }
       });
@@ -1362,12 +1612,14 @@ export class GameScene extends Phaser.Scene {
       }
     }
 
-    // Telemetry readout
-    const pos = `POS: X:${Math.round(this.player.x)}/${this.levelData.width} Y:${Math.round(this.player.y)}`;
-    const cam = `CAM: ${Math.round(this.cameras.main.scrollX)}`;
-    const vel = `VEL: ${Math.round(this.player.body.velocity.x)}, ${Math.round(this.player.body.velocity.y)}`;
-    const foes = `FOES: ${this.enemies.getChildren().filter(e => e.active && (!e.getState || e.getState() !== 'DEFEATED')).length}`;
-    this.uiSystem.updateTelemetry(`${pos} | ${cam} | STATE: ${this.player.state} | ${vel} | ${foes}`);
+    // Telemetry readout (only evaluate strings & filter array if visible)
+    if (this.uiSystem && this.uiSystem.telemetryText && this.uiSystem.telemetryText.visible) {
+      const pos = `POS: X:${Math.round(this.player.x)}/${this.levelData.width} Y:${Math.round(this.player.y)}`;
+      const cam = `CAM: ${Math.round(this.cameras.main.scrollX)}`;
+      const vel = `VEL: ${Math.round(this.player.body.velocity.x)}, ${Math.round(this.player.body.velocity.y)}`;
+      const foes = `FOES: ${this.enemies.getChildren().filter(e => e.active && (!e.getState || e.getState() !== 'DEFEATED')).length}`;
+      this.uiSystem.updateTelemetry(`${pos} | ${cam} | STATE: ${this.player.state} | ${vel} | ${foes}`);
+    }
   }
 
   /**
@@ -1477,7 +1729,18 @@ export class GameScene extends Phaser.Scene {
     if (!bullet || !bullet.active || !enemy || !enemy.active) return;
     const dmg = bullet.damage || 10;
     const knockDir = bullet.dir || (bullet.x < enemy.x ? 1 : -1);
+    const weaponType = bullet.weaponType || 'REVOLVER';
+    const isPiercing = (weaponType === 'PHOTON_RIFLE' || weaponType === 'HYPER_LASER');
     bullet.explode(true);
+
+    if (typeof enemy.takeDamage === 'function') {
+      const prevHp = enemy.currentHealth;
+      const remainingHp = enemy.takeDamage(dmg, bullet.x, isPiercing);
+      // If shield deflected (no damage taken)
+      if (enemy.isShieldActive && remainingHp === prevHp && !isPiercing) {
+        return;
+      }
+    }
 
     this.spawnDamagePopup(enemy.x, enemy.y - 12, dmg);
 
@@ -1529,8 +1792,7 @@ export class GameScene extends Phaser.Scene {
     }
 
     if (typeof enemy.takeDamage === 'function') {
-      const remainingHp = enemy.takeDamage(dmg);
-      if (remainingHp <= 0) {
+      if (enemy.currentHealth <= 0) {
         if (this.cameras && this.cameras.main) {
           this.cameras.main.shake(120, 0.007);
         }

@@ -53,6 +53,16 @@ export const LEVEL_3_DATA = {
     { x: 1850, y: 180, width: 200, height: 160, gravityScale: 0.35 }
   ],
 
+  // Checkpoints: Mid-level astral sanctuary
+  checkpoints: [
+    { x: 1250, y: 210 }
+  ],
+
+  // Secret Areas: High floating nebula spire
+  secrets: [
+    { x: 1020, y: 70, width: 70, height: 60, bonusScore: 500, bonusText: 'NEBULA ASTRAL VAULT FOUND!' }
+  ],
+
   // Launch Pads (Core Sector 3 Mechanic: upward thruster boost)
   launchPads: [
     { x: 340, y: 412, force: -540 },
