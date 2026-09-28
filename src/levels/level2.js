@@ -103,7 +103,7 @@ export const LEVEL_2_DATA = {
   enemies: [
     { x: 300, y: 405, type: 'VOID_CRAWLER' },
     { x: 800, y: 275, type: 'VOID_CRAWLER' },
-    { x: 1200, y: 215, type: 'VOID_CRAWLER' },
+    { x: 1290, y: 215, type: 'VOID_CRAWLER' },
     { x: 1550, y: 295, type: 'DRIFTER_DRONE' },
     { x: 1850, y: 235, type: 'DRIFTER_DRONE' }
   ],

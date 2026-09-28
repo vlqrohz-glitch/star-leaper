@@ -246,7 +246,7 @@ export class UISystem {
     });
 
     // Line 2 Center: ACTIVE WEAPON READOUT (Clickable to open Inventory modal, INV [I])
-    this.hudWeaponText = this.scene.add.text(340, pad.y + 22, 'WEAPON: [1: REVOLVER] [E]', {
+    this.hudWeaponText = this.scene.add.text(310, pad.y + 22, 'WEAPON: [1: REVOLVER] [E]', {
       fontFamily: UI_CONFIG.FONT_FAMILY,
       fontSize: UI_CONFIG.HUD_SMALL_FONT_SIZE,
       color: '#facc15',
@@ -264,20 +264,20 @@ export class UISystem {
       this.hudWeaponText.setScale(1.0);
     });
 
-    // Line 2 Right: ACTIVE POWER-UP READOUT
-    this.hudPowerUpText = this.scene.add.text(635, pad.y + 22, 'MODULE: --', {
+    // Line 2 Center-Right: SUPER JUMP READOUT
+    this.hudSuperJumpText = this.scene.add.text(515, pad.y + 22, 'JUMP: [X] READY', {
       fontFamily: UI_CONFIG.FONT_FAMILY,
-      fontSize: '8.5px',
-      color: UI_CONFIG.COLOR_MUTED,
+      fontSize: '8px',
+      color: '#00f0ff',
       stroke: '#000000',
       strokeThickness: 3
     });
 
-    // Line 2 Center-Right: SUPER JUMP READOUT
-    this.hudSuperJumpText = this.scene.add.text(495, pad.y + 22, 'JUMP: [X] READY', {
+    // Line 2 Right: ACTIVE POWER-UP READOUT
+    this.hudPowerUpText = this.scene.add.text(645, pad.y + 22, 'MODULE: --', {
       fontFamily: UI_CONFIG.FONT_FAMILY,
-      fontSize: '8px',
-      color: '#00f0ff',
+      fontSize: '8.5px',
+      color: UI_CONFIG.COLOR_MUTED,
       stroke: '#000000',
       strokeThickness: 3
     });
@@ -292,7 +292,7 @@ export class UISystem {
     }).setVisible(false);
 
     // Line 2 Checkpoint Status Readout
-    this.hudCheckpointText = this.scene.add.text(370, pad.y, '', {
+    this.hudCheckpointText = this.scene.add.text(440, pad.y, '', {
       fontFamily: UI_CONFIG.FONT_FAMILY,
       fontSize: '7.5px',
       color: '#38bdf8',
@@ -2184,6 +2184,15 @@ export class UISystem {
 
   getCurrentState() {
     return this.currentState;
+  }
+
+  setCheckpointStatus(statusText = '📍 CHECKPOINT SAVED') {
+    if (this.hudCheckpointText) {
+      this.hudCheckpointText.setText(statusText).setVisible(true);
+      if (this._hudCache) {
+        this._hudCache.checkpoint = true;
+      }
+    }
   }
 
   reset() {

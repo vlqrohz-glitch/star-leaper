@@ -38,12 +38,12 @@ export const LEVEL_1_DATA = {
     { x: 880, y: 230, width: 130, height: 20, type: 'platform' },
 
     // Section 3: High Suspended Runner (Testing running & momentum)
-    { x: 1080, y: 230, width: 220, height: 20, type: 'platform' },
+    { x: 1110, y: 230, width: 280, height: 20, type: 'platform' },
 
     // Section 4: Chasm with Gaps (Testing coyote time & air control)
-    { x: 1300, y: 290, width: 90, height: 20, type: 'platform' },
-    { x: 1470, y: 340, width: 80, height: 20, type: 'platform' },
-    { x: 1640, y: 280, width: 100, height: 20, type: 'platform' },
+    { x: 1340, y: 280, width: 110, height: 20, type: 'platform' },
+    { x: 1510, y: 310, width: 100, height: 20, type: 'platform' },
+    { x: 1670, y: 280, width: 110, height: 20, type: 'platform' },
 
     // Section 5: Long Low Stretch (Sprint zone)
     { x: 1900, y: 434, width: 360, height: 32, type: 'ground' },
@@ -55,17 +55,18 @@ export const LEVEL_1_DATA = {
 
   // Checkpoints: Mid-level respawn beacon at high platform 3
   checkpoints: [
-    { x: 1080, y: 200 }
+    { x: 1040, y: 200 }
   ],
 
   // Secret Areas: High overlook cache accessible via Super Jump
   secrets: [
-    { x: 1080, y: 100, width: 70, height: 60, bonusScore: 500, bonusText: 'ORION OVERLOOK DISCOVERED!' }
+    { x: 1040, y: 100, width: 80, height: 60, bonusScore: 500, bonusText: 'ORION OVERLOOK DISCOVERED!' }
   ],
 
-  // Gravity Zones: Low-gravity ascension section helping player leap to platform 2
+  // Gravity Zones: Low-gravity ascension section helping player leap to platform 2, and Section 4 Chasm float
   gravityZones: [
-    { x: 615, y: 315, width: 190, height: 170, gravityScale: 0.35 }
+    { x: 615, y: 315, width: 190, height: 170, gravityScale: 0.35 },
+    { x: 1500, y: 280, width: 480, height: 220, gravityScale: 0.40 }
   ],
 
   // Collectible Placements: 20 Star Crystals placed throughout Sector Alpha
@@ -86,12 +87,12 @@ export const LEVEL_1_DATA = {
     { x: 1030, y: 180 },
     { x: 1130, y: 180 },
 
-    // Section 4: Chasm gaps (rewarding risk and coyote time)
-    { x: 1300, y: 240 },
-    { x: 1385, y: 270 },
-    { x: 1470, y: 290 },
-    { x: 1555, y: 240 },
-    { x: 1640, y: 230 },
+    // Section 4: Chasm gaps (rewarding floaty leaps across the void)
+    { x: 1340, y: 220 },
+    { x: 1425, y: 240 },
+    { x: 1510, y: 250 },
+    { x: 1595, y: 230 },
+    { x: 1670, y: 220 },
 
     // Section 5: Sprint stretch
     { x: 1850, y: 390 },
@@ -110,9 +111,9 @@ export const LEVEL_1_DATA = {
     // 2. Stepped ascent platform drone
     { x: 700, y: 265, type: 'DRIFTER_DRONE' },
     // 3. High suspended runner ledge drone
-    { x: 1080, y: 205, type: 'DRIFTER_DRONE' },
+    { x: 1160, y: 205, type: 'DRIFTER_DRONE' },
     // 4. Risky pre-chasm ledge drone
-    { x: 1300, y: 265, type: 'DRIFTER_DRONE' },
+    { x: 1340, y: 255, type: 'DRIFTER_DRONE' },
     // 5. Sprint stretch ground drone
     { x: 1940, y: 405, type: 'DRIFTER_DRONE' }
   ],
@@ -121,14 +122,14 @@ export const LEVEL_1_DATA = {
   powerUps: [
     // 1. Stepped ascent platform reward (near drone 2)
     { x: 620, y: 300, type: 'AEGIS_CORE' },
-    // 2. Chasm gap midway island (near drone 4)
-    { x: 1420, y: 250, type: 'AEGIS_CORE' }
+    // 2. Chasm gap midway island (rewarding air control)
+    { x: 1425, y: 220, type: 'AEGIS_CORE' }
   ],
 
   // Environmental storytelling, character POIs & decor objects
   decorations: [
     { x: 300, y: 418, texture: 'poi_frontier_uplink', label: '[POI] COMMANDER ORION • GATEWAY UPLINK', labelColor: '#38bdf8' },
-    { x: 1200, y: 220, texture: 'poi_frontier_nav', label: '[POI] NOVA • ASTRAL BEACON', labelColor: '#00f0ff' },
+    { x: 1220, y: 220, texture: 'poi_frontier_nav', label: '[POI] NOVA • ASTRAL BEACON', labelColor: '#00f0ff' },
     { x: 120, y: 402, texture: 'holo_sign' },
     { x: 920, y: 215, texture: 'pipe_station' }
   ]

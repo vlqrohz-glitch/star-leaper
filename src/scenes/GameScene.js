@@ -210,9 +210,20 @@ export class GameScene extends Phaser.Scene {
     });
 
     // Player <-> Enemies (Combat / Stomp Collision)
-    this.physics.add.collider(this.player, this.enemies, (player, enemy) => {
-      this.handlePlayerEnemyCollision(player, enemy);
-    });
+    this.physics.add.collider(
+      this.player,
+      this.enemies,
+      (player, enemy) => {
+        this.handlePlayerEnemyCollision(player, enemy);
+      },
+      (player, enemy) => {
+        // Skip physical separation while player is invulnerable so player is never trapped/stuck against enemies
+        if (player.invulnerableTimer > 0) return false;
+        if (enemy.getState && enemy.getState() === 'DEFEATED') return false;
+        return true;
+      },
+      this
+    );
 
     // 9b. Enemy Projectiles (Bullets & Dynamite)
     this.enemyProjectiles = this.physics.add.group({ allowGravity: false });
@@ -246,7 +257,8 @@ export class GameScene extends Phaser.Scene {
     // Player <-> Checkpoints
     if (this.checkpoints && this.checkpoints.length > 0) {
       this.physics.add.overlap(this.player, this.checkpoints, (player, cp) => {
-        if (!cp.isActivated && cp.activate()) {
+        if (!cp.isActivated) {
+          cp.activate();
           this.currentCheckpoint = { x: cp.x, y: cp.y - 12 };
           if (this.uiSystem) {
             this.uiSystem.setCheckpointStatus('CHECKPOINT SAVED');
@@ -838,6 +850,11 @@ export class GameScene extends Phaser.Scene {
 
     if (this.scoreSystem) {
       this.scoreSystem.addScore(zone.bonusScore);
+      this.events.emit('SCORE_CHANGED', {
+        score: this.scoreSystem.getScore(),
+        collectedCount: this.scoreSystem.getCollectedCount(),
+        totalCount: this.scoreSystem.getTotalCount()
+      });
     }
     if (this.audioSystem) {
       this.audioSystem.playSFX('POWERUP_COLLECT');
@@ -860,7 +877,9 @@ export class GameScene extends Phaser.Scene {
       alpha: 0,
       duration: 1600,
       ease: 'Power1',
-      onComplete: () => banner.destroy()
+      onComplete: () => {
+        if (banner && banner.destroy) banner.destroy();
+      }
     });
   }
 
@@ -962,7 +981,10 @@ export class GameScene extends Phaser.Scene {
     }
 
     // 3. Stomp Attack Condition
-    const isStomp = (player.body.velocity.y > 0) && (player.y + player.height / 2 <= enemy.y + ENEMY_CONFIG.STOMP_OFFSET_THRESHOLD);
+    const isFalling = (player.body.velocity.y > 0) ||
+                      (player.body.touching && player.body.touching.down && enemy.body && enemy.body.touching.up) ||
+                      (player.body.prev && player.body.prev.y < player.body.y);
+    const isStomp = isFalling && (player.y + player.height / 2 <= enemy.y + ENEMY_CONFIG.STOMP_OFFSET_THRESHOLD + 4);
 
     if (isStomp) {
       if (typeof enemy.takeDamage === 'function') {
