@@ -15,6 +15,7 @@ $suites = @(
     "validate_bullets_and_sector_themes.ps1",
     "validate_gems_and_lasers.ps1",
     "test_shooting_matrix.ps1",
+    "test_low_gravity.ps1",
     "validate_tabs.ps1",
     "validate_netlify_deploy.ps1"
 )
@@ -27,7 +28,8 @@ foreach ($s in $suites) {
     if ($LASTEXITCODE -ne 0) {
         Write-Error "Suite $s failed!"
     }
-    Start-Sleep -Milliseconds 600
+    Stop-Process -Name chrome -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Milliseconds 800
 }
 
 Write-Host "`n=======================================================" -ForegroundColor Green

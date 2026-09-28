@@ -130,6 +130,12 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.applyAppearanceAndPerks();
   }
 
+  preUpdate(time, delta) {
+    super.preUpdate(time, delta);
+    this.wasInGravityZone = this.inGravityZone;
+    this.inGravityZone = false;
+  }
+
   /**
    * Main per-frame update loop
    * @param {import('../systems/InputSystem.js').InputSystem} input
@@ -190,6 +196,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     }
 
     // Dynamic Gravity Scale (supports Gravity Shift power-up and Gravity Zones)
+    if (!this.inGravityZone && (!this.scene.powerUpSystem || !this.scene.powerUpSystem.isPowerUpActive('GRAVITY_SHIFT'))) {
+      this.gravityModifier = 1.0;
+    }
     const activeGravity = this.config.GRAVITY * this.gravityModifier;
     if (this.body.gravity.y !== (activeGravity - this.scene.physics.world.gravity.y)) {
       this.body.setGravityY(activeGravity - this.scene.physics.world.gravity.y);
@@ -292,24 +301,26 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     // A. Ground Jump Initiation (Triggered if buffered and coyote window is open)
     const canGroundJump = (this.coyoteTimer > 0) && !this.isJumping;
     if (this.jumpBufferTimer > 0 && canGroundJump) {
-      this.setVelocityY(this.config.JUMP_FORCE);
+      const impulse = this.inGravityZone ? -360 : this.config.JUMP_FORCE;
+      this.setVelocityY(impulse);
       this.isJumping = true;
       this.hasJumpCutoff = false;
       this.jumpCount = 1;
       this.coyoteTimer = 0;       // Consume coyote window
       this.jumpBufferTimer = 0;   // Consume buffer
-      this.jumpHoldTimer = this.config.JUMP_HOLD_TIME;
+      this.jumpHoldTimer = this.inGravityZone ? 0.22 : this.config.JUMP_HOLD_TIME;
 
       // Subtle vertical stretch upon takeoff
       this.triggerSquashAndStretch(0.85, 1.2);
     } else if ((jumpJustPressed || this.jumpBufferTimer > 0) && !isGrounded && this.coyoteTimer <= 0 && this.jumpCount < (this.config.MAX_JUMPS || 2)) {
       // B. Double Jump Initiation (Mid-air leap on second press)
-      this.setVelocityY(this.config.DOUBLE_JUMP_FORCE || -315);
+      const doubleImpulse = this.inGravityZone ? -340 : (this.config.DOUBLE_JUMP_FORCE || -315);
+      this.setVelocityY(doubleImpulse);
       this.isJumping = true;
       this.hasJumpCutoff = false;
       this.jumpCount = 2;
       this.jumpBufferTimer = 0;
-      this.jumpHoldTimer = this.config.DOUBLE_JUMP_HOLD_TIME || 0.14;
+      this.jumpHoldTimer = this.inGravityZone ? 0.20 : (this.config.DOUBLE_JUMP_HOLD_TIME || 0.14);
 
       // Energetic double-jump thruster stretch
       this.triggerSquashAndStretch(0.8, 1.25);
@@ -330,13 +341,15 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       const holdForce = (this.jumpCount === 2)
         ? (this.config.DOUBLE_JUMP_HOLD_FORCE || this.config.JUMP_HOLD_FORCE)
         : this.config.JUMP_HOLD_FORCE;
-      this.setVelocityY(this.body.velocity.y + (holdForce * dt));
+      const effectiveHold = this.inGravityZone ? (holdForce * 1.2) : holdForce;
+      this.setVelocityY(this.body.velocity.y + (effectiveHold * dt));
     }
 
     // D. Variable Jump Cutoff (Releasing jump early during ascent cuts upward velocity)
     const jumpReleased = input.isJumpJustReleased() || (!isHoldingJump && this.isJumping);
     if (jumpReleased && isAscending && !this.hasJumpCutoff) {
-      this.setVelocityY(this.body.velocity.y * this.config.JUMP_CUTOFF_MULTIPLIER);
+      const cutoff = this.inGravityZone ? 0.75 : this.config.JUMP_CUTOFF_MULTIPLIER;
+      this.setVelocityY(this.body.velocity.y * cutoff);
       this.hasJumpCutoff = true;
       this.jumpHoldTimer = 0;
     }

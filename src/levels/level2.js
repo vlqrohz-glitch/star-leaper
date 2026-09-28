@@ -58,6 +58,11 @@ export const LEVEL_2_DATA = {
     { x: 2000, y: 330, width: 96, height: 20, rangeX: 50, rangeY: 0, speed: 55 }
   ],
 
+  // Low-gravity field helping player ascend to the generator deck
+  gravityZones: [
+    { x: 650, y: 320, width: 220, height: 170, gravityScale: 0.35 }
+  ],
+
   // Collectibles: 22 Star Crystals
   collectibles: [
     { x: 180, y: 390 },

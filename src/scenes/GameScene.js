@@ -1286,6 +1286,13 @@ export class GameScene extends Phaser.Scene {
       });
     }
 
+    // Gravity zones particle animation update
+    if (this.gravityZones && !this.isGameOver && !this.levelCompletionSystem.isLevelComplete()) {
+      this.gravityZones.getChildren().forEach(gz => {
+        if (gz.active && gz.update) gz.update(delta);
+      });
+    }
+
     // Power-ups update
     if (!this.isGameOver && !this.levelCompletionSystem.isLevelComplete()) {
       this.powerUpSystem.update(delta);

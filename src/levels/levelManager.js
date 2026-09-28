@@ -494,6 +494,9 @@ export function createSubLevelData(sector = 1, subLevel = 2) {
       { x: 1070, y: 260, width: 92, height: 20, rangeX: 70, rangeY: 0, speed: 55 },
       { x: 1370, y: 260, width: 92, height: 20, rangeX: 70, rangeY: 0, speed: 60 }
     );
+    gravityZones.push(
+      { x: 600, y: 340, width: 200, height: 160, gravityScale: 0.35 }
+    );
   } else if (subLevel === 3) {
     // STAGE 3: "Sky High Causeway & Gravitational Anomalies"
     platforms.push(
@@ -585,6 +588,11 @@ export function createSubLevelData(sector = 1, subLevel = 2) {
     movingPlatforms.push(
       { x: 670, y: 300, width: 88, height: 20, rangeX: 0, rangeY: 75, speed: 55 },
       { x: 1480, y: 290, width: 88, height: 20, rangeX: 0, rangeY: 75, speed: 55 }
+    );
+    gravityZones.push(
+      { x: 670, y: 285, width: 250, height: 210, gravityScale: 0.32 },
+      { x: 1480, y: 275, width: 250, height: 210, gravityScale: 0.32 },
+      { x: 1730, y: 285, width: 200, height: 210, gravityScale: 0.32 }
     );
     fallingPlatforms.push(
       { x: 980, y: 280, width: 86, height: 20, delay: 300, respawnDelay: 2400 },
