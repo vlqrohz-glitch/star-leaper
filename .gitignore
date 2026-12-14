@@ -1,5 +1,6 @@
 # Temporary build & deploy artifacts
 dist_netlify/
+.vercel/
 *.zip
 
 # Test screenshots and screen captures

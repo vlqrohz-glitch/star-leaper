@@ -1,0 +1,11 @@
+*.png
+*.webp
+*.zip
+*.ps1
+*.bat
+dist_netlify/
+chrome_debug*
+chrome_scr_*
+GymJao App
+test_*.html
+weapons_visual_catalog.html
