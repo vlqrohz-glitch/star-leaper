@@ -417,9 +417,9 @@ export function createBossArenaData(sector = 1) {
       { x: 1160, y: 320, width: 130, height: 20, type: theme.platformType }
     ],
 
-    // Mid-arena checkpoint for fast respawn in boss fight
+    // Mid-arena checkpoint on left vantage perch for fast, safe respawn in boss fight
     checkpoints: [
-      { x: 180, y: 340 }
+      { x: 220, y: 292 }
     ],
 
     // Secret area on the highest perch rewarding Super Jump agility
@@ -728,8 +728,12 @@ export function createSubLevelData(sector = 1, subLevel = 2) {
   collectibles.push({ x: secretX - 20, y: 85 });
   collectibles.push({ x: secretX + 20, y: 85 });
 
+  // Mid-course checkpoint grounded securely on a solid reachable platform
+  const midIndex = Math.floor(platforms.length / 2);
+  const midPlat = platforms[midIndex] || platforms[1] || platforms[0];
+  const checkpointY = midPlat.y - Math.round((midPlat.height || 20) / 2) - 17;
   const checkpoints = [
-    { x: Math.round(worldWidth * 0.52), y: 340 }
+    { x: midPlat.x, y: checkpointY }
   ];
 
   const secrets = [

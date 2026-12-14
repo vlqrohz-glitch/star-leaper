@@ -17,11 +17,11 @@ export const PLAYER_CONFIG = {
   JUMP_HOLD_FORCE: -180,        // Continuous upward boost while holding jump during ascent (px/s²)
   JUMP_CUTOFF_MULTIPLIER: 0.45, // Factor to reduce upward velocity when jump key is released early
 
-  // Double Jump Settings
+  // Double Jump Settings (Super Jump Enhanced: twice the amount as before)
   MAX_JUMPS: 2,                 // Maximum jumps before landing (ground jump + air jump)
-  DOUBLE_JUMP_FORCE: -315,      // Upward impulse applied on second jump (px/s)
-  DOUBLE_JUMP_HOLD_TIME: 0.14,  // Sustain duration for double jump hold
-  DOUBLE_JUMP_HOLD_FORCE: -160, // Upward lift while holding during double jump
+  DOUBLE_JUMP_FORCE: -630,      // Upward impulse applied on second jump (px/s) - twice the amount as before (-315 * 2)
+  DOUBLE_JUMP_HOLD_TIME: 0.18,  // Sustain duration for double jump hold
+  DOUBLE_JUMP_HOLD_FORCE: -240, // Upward lift while holding during double jump
 
   // Forgiveness / Game Feel
   COYOTE_TIME: 0.13,            // Time window (in seconds) player can still jump after leaving an edge

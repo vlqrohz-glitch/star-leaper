@@ -27,6 +27,25 @@ export class Checkpoint extends Phaser.Physics.Arcade.Sprite {
     this.body.setImmovable(true);
     this.setDepth(11);
 
+    // Overhead destination badge clearly marking this location as a respawn destination
+    this.destinationBadge = scene.add.text(x, y - 26, '📍 CHECKPOINT\n▼ RESPAWN DESTINATION ▼', {
+      fontFamily: '"Press Start 2P", monospace',
+      fontSize: '6.5px',
+      color: '#38bdf8',
+      stroke: '#000000',
+      strokeThickness: 3,
+      align: 'center'
+    }).setOrigin(0.5, 1).setDepth(18);
+
+    this.badgeTween = scene.tweens.add({
+      targets: this.destinationBadge,
+      y: y - 31,
+      duration: 1200,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut'
+    });
+
     // Subtle ambient pulsing tween
     this.pulseTween = scene.tweens.add({
       targets: this,
@@ -44,6 +63,18 @@ export class Checkpoint extends Phaser.Physics.Arcade.Sprite {
     this.isActivated = true;
 
     this.setTexture('checkpoint_active');
+
+    if (this.destinationBadge) {
+      this.destinationBadge.setText('✅ RESPAWN DESTINATION SAVED');
+      this.destinationBadge.setColor('#34d399');
+    }
+
+    if (this.scene) {
+      this.scene.currentCheckpoint = { x: this.x, y: this.y - 8 };
+      if (this.scene.uiSystem && typeof this.scene.uiSystem.setCheckpointStatus === 'function') {
+        this.scene.uiSystem.setCheckpointStatus('📍 CHECKPOINT SAVED');
+      }
+    }
 
     // Chime & visual flash
     if (this.scene.audioSystem) {
@@ -92,12 +123,24 @@ export class Checkpoint extends Phaser.Physics.Arcade.Sprite {
   reset() {
     this.isActivated = false;
     this.setTexture('checkpoint_beacon');
+    if (this.destinationBadge) {
+      this.destinationBadge.setText('📍 CHECKPOINT\n▼ RESPAWN DESTINATION ▼');
+      this.destinationBadge.setColor('#38bdf8');
+    }
   }
 
   destroy(fromScene) {
     if (this.pulseTween) {
       this.pulseTween.stop();
       this.pulseTween = null;
+    }
+    if (this.badgeTween) {
+      this.badgeTween.stop();
+      this.badgeTween = null;
+    }
+    if (this.destinationBadge) {
+      this.destinationBadge.destroy();
+      this.destinationBadge = null;
     }
     super.destroy(fromScene);
   }

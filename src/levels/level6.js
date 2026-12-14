@@ -101,7 +101,7 @@ export const LEVEL_6_DATA = {
     { type: 'VOID_CRAWLER', x: 320, y: 410 },
     { type: 'GUNSLINGER', x: 560, y: 340 },
     { type: 'DYNAMITE_BANDIT', x: 780, y: 280 },
-    { type: 'GUNSLINGER', x: 1260, y: 200 },
+    { type: 'GUNSLINGER', x: 1310, y: 200 },
     { type: 'DYNAMITE_BANDIT', x: 1550, y: 260 },
     { type: 'GUNSLINGER', x: 1820, y: 210 },
     { type: 'DYNAMITE_BANDIT', x: 2120, y: 300 },

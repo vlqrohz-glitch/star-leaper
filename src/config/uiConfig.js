@@ -19,7 +19,7 @@ export const UI_CONFIG = {
   MONO_FONT_FAMILY: 'monospace',
 
   // Font Sizes
-  HUD_FONT_SIZE: '10px',
+  HUD_FONT_SIZE: '8px',
   HUD_SMALL_FONT_SIZE: '8px',
   MENU_FONT_SIZE: '14px',
   TITLE_FONT_SIZE: '22px',

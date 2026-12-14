@@ -158,32 +158,94 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
    * @param {Phaser.GameObjects.GameObject} platform
    */
   onPlatformCollide(platform) {
-    if (platform && (this.body.blocked.down || this.body.touching.down)) {
+    if (platform && (this.body.blocked.down || this.body.touching.down || Math.abs(this.y - platform.y) < 50)) {
       this.currentPlatform = platform;
     }
   }
 
   /**
+   * Searches active platform groups for the platform directly supporting this enemy
+   * @returns {Phaser.GameObjects.GameObject|null}
+   */
+  findSupportingPlatform() {
+    if (!this.scene) return null;
+    const allPlatforms = [];
+    if (this.scene.platforms) {
+      allPlatforms.push(...this.scene.platforms.getChildren());
+    }
+    if (this.scene.movingPlatforms) {
+      allPlatforms.push(...this.scene.movingPlatforms.getChildren());
+    }
+    if (this.scene.fallingPlatforms) {
+      allPlatforms.push(...this.scene.fallingPlatforms.getChildren());
+    }
+
+    const enemyBottom = this.y + (this.height / 2);
+    let bestPlat = null;
+    let minDy = Infinity;
+
+    for (const plat of allPlatforms) {
+      if (!plat.active) continue;
+      const pWidth = plat.width || (plat.body ? plat.body.width : 64);
+      const pHeight = plat.height || (plat.body ? plat.body.height : 20);
+      const pLeft = plat.x - (pWidth / 2);
+      const pRight = plat.x + (pWidth / 2);
+      const pTop = plat.y - (pHeight / 2);
+
+      if (this.x >= pLeft - 30 && this.x <= pRight + 30) {
+        const dy = enemyBottom - pTop;
+        if (dy >= -10 && dy <= 55 && Math.abs(dy) < minDy) {
+          minDy = Math.abs(dy);
+          bestPlat = plat;
+        }
+      }
+    }
+    return bestPlat;
+  }
+
+  /**
    * Detects when the drone's leading edge exceeds the supporting platform boundaries
+   * and prevents enemies from ever falling off platforms.
    */
   checkPlatformEdge() {
+    if (!this.currentPlatform || !this.currentPlatform.active) {
+      this.currentPlatform = this.findSupportingPlatform();
+    }
     if (!this.currentPlatform) return;
 
-    // Only check when grounded
-    const isGrounded = this.body.blocked.down || this.body.touching.down;
-    if (!isGrounded) return;
-
     const plat = this.currentPlatform;
-    const platLeft = plat.x - (plat.width / 2);
-    const platRight = plat.x + (plat.width / 2);
+    const pWidth = plat.width || (plat.body ? plat.body.width : 64);
+    const platLeft = plat.x - (pWidth / 2);
+    const platRight = plat.x + (pWidth / 2);
+    const halfW = (this.width / 2) || 11;
+    const margin = Math.max(this.edgeMargin || 14, halfW + 6);
 
-    const leadingEdgeX = this.x + (this.direction * this.edgeMargin);
+    const leadingEdgeX = this.x + (this.direction * margin);
 
-    // If leading edge steps beyond platform bounds, turn around immediately
+    // 1. Proactive Edge Turning (reverses before stepping over edge)
     if (this.direction < 0 && leadingEdgeX <= platLeft) {
+      this.x = Math.max(this.x, platLeft + halfW + 2);
       this.reverseDirection();
+      return;
     } else if (this.direction > 0 && leadingEdgeX >= platRight) {
+      this.x = Math.min(this.x, platRight - halfW - 2);
       this.reverseDirection();
+      return;
+    }
+
+    // 2. Safety Fall Prevention Clamp (if pushed or knocked back near edge)
+    if (this.x - halfW < platLeft) {
+      this.x = platLeft + halfW + 2;
+      this.direction = 1;
+      this.setVelocityX(this.patrolSpeed);
+      this.setFlipX(false);
+      if (this.body) this.body.setVelocityY(0);
+    } else if (this.x + halfW > platRight) {
+      this.x = platRight - halfW - 2;
+      this.direction = -1;
+      this.setVelocityX(-this.patrolSpeed);
+      this.setFlipX(true);
+      if (this.body) this.body.setVelocityY(0);
     }
   }
 

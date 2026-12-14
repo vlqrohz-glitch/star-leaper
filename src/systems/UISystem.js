@@ -73,6 +73,7 @@ export class UISystem {
       superJumpText: null,
       comboVal: -1,
       checkpoint: null,
+      destination: null,
       bossVisible: false,
       bossNameTag: null,
       bossHp: -1,
@@ -155,7 +156,7 @@ export class UISystem {
     });
 
     // Line 1 Center-Left: STAR CRYSTALS
-    this.hudCrystalsText = this.scene.add.text(145, pad.y, '★ 00 / 20', {
+    this.hudCrystalsText = this.scene.add.text(128, pad.y, '★ 00 / 20', {
       fontFamily: UI_CONFIG.FONT_FAMILY,
       fontSize: UI_CONFIG.HUD_FONT_SIZE,
       color: UI_CONFIG.COLOR_CYAN,
@@ -164,9 +165,9 @@ export class UISystem {
     });
 
     // Line 1 Center: LEVEL SECTOR & OPERATIVE
-    this.hudSectorText = this.scene.add.text(255, pad.y, 'SEC 1-1 • NOVA', {
+    this.hudSectorText = this.scene.add.text(208, pad.y, 'SEC 1-1 • NOVA', {
       fontFamily: UI_CONFIG.FONT_FAMILY,
-      fontSize: UI_CONFIG.HUD_SMALL_FONT_SIZE,
+      fontSize: '7px',
       color: '#94a3b8',
       stroke: '#000000',
       strokeThickness: 3
@@ -239,16 +240,16 @@ export class UISystem {
     // Line 2 Left: HEALTH (Green Vitality Bar with Medical Plus Sign) & LIVES
     this.hudStatusText = this.scene.add.text(pad.x, pad.y + 22, '+ HEALTH: [■■■] 3/3  LIVES: 3', {
       fontFamily: UI_CONFIG.FONT_FAMILY,
-      fontSize: '8.5px',
+      fontSize: '7px',
       color: '#22c55e',
       stroke: '#000000',
       strokeThickness: 3
     });
 
     // Line 2 Center: ACTIVE WEAPON READOUT (Clickable to open Inventory modal, INV [I])
-    this.hudWeaponText = this.scene.add.text(310, pad.y + 22, 'WEAPON: [1: REVOLVER] [E]', {
+    this.hudWeaponText = this.scene.add.text(215, pad.y + 22, 'WEAPON: [1: REVOLVER] [E]', {
       fontFamily: UI_CONFIG.FONT_FAMILY,
-      fontSize: UI_CONFIG.HUD_SMALL_FONT_SIZE,
+      fontSize: '7px',
       color: '#facc15',
       stroke: '#000000',
       strokeThickness: 3
@@ -264,38 +265,47 @@ export class UISystem {
       this.hudWeaponText.setScale(1.0);
     });
 
-    // Line 2 Center-Right: SUPER JUMP READOUT
-    this.hudSuperJumpText = this.scene.add.text(515, pad.y + 22, 'JUMP: [X] READY', {
+    // Line 2 Center-Right: SUPER JUMP READOUT (2X Double Jump)
+    this.hudSuperJumpText = this.scene.add.text(395, pad.y + 22, '2X JUMP: [X] READY', {
       fontFamily: UI_CONFIG.FONT_FAMILY,
-      fontSize: '8px',
+      fontSize: '7px',
       color: '#00f0ff',
       stroke: '#000000',
       strokeThickness: 3
     });
 
     // Line 2 Right: ACTIVE POWER-UP READOUT
-    this.hudPowerUpText = this.scene.add.text(645, pad.y + 22, 'MODULE: --', {
+    this.hudPowerUpText = this.scene.add.text(535, pad.y + 22, 'MODULE: --', {
       fontFamily: UI_CONFIG.FONT_FAMILY,
-      fontSize: '8.5px',
+      fontSize: '7px',
       color: UI_CONFIG.COLOR_MUTED,
       stroke: '#000000',
       strokeThickness: 3
     });
 
     // Line 2 Combo Meter Readout
-    this.hudComboText = this.scene.add.text(245, pad.y + 22, '', {
+    this.hudComboText = this.scene.add.text(215, pad.y + 22, '', {
       fontFamily: UI_CONFIG.FONT_FAMILY,
-      fontSize: '8.5px',
+      fontSize: '7px',
       color: '#facc15',
       stroke: '#000000',
       strokeThickness: 3
     }).setVisible(false);
 
-    // Line 2 Checkpoint Status Readout
-    this.hudCheckpointText = this.scene.add.text(440, pad.y, '', {
+    // Line 1 Destination Tracker Readout (clearly marks upcoming checkpoint or Warp Gate destination)
+    this.hudDestinationText = this.scene.add.text(316, pad.y, '', {
       fontFamily: UI_CONFIG.FONT_FAMILY,
-      fontSize: '7.5px',
-      color: '#38bdf8',
+      fontSize: '7px',
+      color: '#00f0ff',
+      stroke: '#000000',
+      strokeThickness: 3
+    });
+
+    // Line 1 Checkpoint Status Readout
+    this.hudCheckpointText = this.scene.add.text(465, pad.y, '', {
+      fontFamily: UI_CONFIG.FONT_FAMILY,
+      fontSize: '7px',
+      color: '#34d399',
       stroke: '#000000',
       strokeThickness: 3
     }).setVisible(false);
@@ -348,6 +358,7 @@ export class UISystem {
       this.hudScoreText,
       this.hudCrystalsText,
       this.hudSectorText,
+      this.hudDestinationText,
       this.hudCheckpointText,
       settingsBtn,
       settingsBtnText,
@@ -1843,7 +1854,7 @@ export class UISystem {
     const subNum = this.scene.subLevel || 1;
     const charName = this.scene.player && this.scene.player.characterProfile ? this.scene.player.characterProfile.getName().toUpperCase() : 'NOVA';
     if (this.hudSectorText) {
-      const subTag = (subNum === 10) ? 'BOSS' : `${subNum}/10`;
+      const subTag = (subNum === 10) ? 'BOSS' : `${subNum}`;
       const fullSecTag = `SEC ${secNum}-${subTag} • ${charName}`;
       if (this._hudCache.secTag !== fullSecTag) {
         this._hudCache.secTag = fullSecTag;
@@ -1908,7 +1919,7 @@ export class UISystem {
     if (this.hudSuperJumpText && this.scene.player) {
       if (typeof this.scene.player.isSuperJumpAvailable === 'function') {
         const ready = this.scene.player.isSuperJumpAvailable();
-        const sjText = ready ? 'JUMP: [X] READY' : `JUMP: ${Math.round(this.scene.player.getSuperJumpCooldownRatio() * 100)}%`;
+        const sjText = ready ? '2X JUMP: [X] READY' : `2X JUMP: ${Math.round(this.scene.player.getSuperJumpCooldownRatio() * 100)}%`;
         const sjColor = ready ? '#00f0ff' : '#64748b';
         if (this._hudCache.superJumpText !== sjText) {
           this._hudCache.superJumpText = sjText;
@@ -1942,6 +1953,34 @@ export class UISystem {
         } else {
           this.hudCheckpointText.setVisible(false);
         }
+      }
+    }
+
+    // Dynamic Destination Tracker: points toward upcoming checkpoint or Warp Gate destination
+    if (this.hudDestinationText && this.scene.player) {
+      let destStr = '';
+      let destColor = '#00f0ff';
+      const playerX = this.scene.player.x;
+      const unreachedCp = (this.scene.checkpoints || []).find(cp => !cp.isActivated && cp.x > playerX);
+
+      if (unreachedCp) {
+        const dist = Math.max(0, Math.round(unreachedCp.x - playerX));
+        destStr = `📍 CHECKPOINT: ${dist}m ▶`;
+        destColor = '#38bdf8';
+      } else if (this.scene.levelData && this.scene.levelData.goal) {
+        const goalDist = Math.max(0, Math.round(this.scene.levelData.goal.x - playerX));
+        if (goalDist > 60) {
+          destStr = `DESTINATION: ${goalDist}m ▶`;
+          destColor = '#00f0ff';
+        } else {
+          destStr = '★ DESTINATION REACHED ★';
+          destColor = '#ffdd44';
+        }
+      }
+
+      if (this._hudCache.destination !== destStr) {
+        this._hudCache.destination = destStr;
+        this.hudDestinationText.setText(destStr).setColor(destColor);
       }
     }
 

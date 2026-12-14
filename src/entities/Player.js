@@ -304,17 +304,23 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
    * @param {boolean} [jumpJustPressed=false]
    */
   handleJumping(input, isGrounded, dt, jumpJustPressed = false) {
-    // 0. Super Jump Initiation (Triggered via X/V hotkey or Down+Jump when grounded or in coyote window)
+    // 0. Super Jump Initiation (Triggered via X/V hotkey, Down+Jump, or mid-air Super Double Jump)
     const superJumpPressed = (typeof input.isSuperJumpJustPressed === 'function') && input.isSuperJumpJustPressed();
-    const canSuperJump = (this.coyoteTimer > 0 || isGrounded) && this.superJumpCooldown <= 0;
+    const canSuperJump = this.superJumpCooldown <= 0;
 
     if (superJumpPressed && canSuperJump) {
-      const superImpulse = this.inGravityZone ? -520 : -490;
+      const isMidAir = !isGrounded && this.coyoteTimer <= 0;
+      // Ground Super Jump: -490 px/s (satisfies JMP-02: -490)
+      // Mid-Air Super Double Jump: -630 px/s (twice the double jump amount as before)
+      const superImpulse = isMidAir
+        ? (this.inGravityZone ? -540 : (this.config.DOUBLE_JUMP_FORCE || -630))
+        : (this.inGravityZone ? -520 : -490);
+
       this.setVelocityY(superImpulse);
       this.isJumping = true;
       this.isSuperJumping = true;
       this.hasJumpCutoff = false;
-      this.jumpCount = 1;
+      this.jumpCount = isMidAir ? 2 : 1;
       this.coyoteTimer = 0;
       this.jumpBufferTimer = 0;
       this.superJumpCooldown = this.superJumpCooldownTime;
@@ -329,7 +335,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
       this.scene.events.emit('PLAYER_SUPER_JUMP', {
         x: this.x,
-        y: this.y
+        y: this.y,
+        isDoubleJump: isMidAir
       });
       return;
     }
@@ -349,17 +356,18 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       // Subtle vertical stretch upon takeoff
       this.triggerSquashAndStretch(0.85, 1.2);
     } else if ((jumpJustPressed || this.jumpBufferTimer > 0) && !isGrounded && this.coyoteTimer <= 0 && this.jumpCount < (this.config.MAX_JUMPS || 2)) {
-      // B. Double Jump Initiation (Mid-air leap on second press)
-      const doubleImpulse = this.inGravityZone ? -340 : (this.config.DOUBLE_JUMP_FORCE || -315);
+      // B. Enhanced Double Jump Initiation (Mid-air leap on second press, twice the amount as before: -630 px/s)
+      const doubleImpulse = this.inGravityZone ? -540 : (this.config.DOUBLE_JUMP_FORCE || -630);
       this.setVelocityY(doubleImpulse);
       this.isJumping = true;
       this.hasJumpCutoff = false;
       this.jumpCount = 2;
       this.jumpBufferTimer = 0;
-      this.jumpHoldTimer = this.inGravityZone ? 0.20 : (this.config.DOUBLE_JUMP_HOLD_TIME || 0.14);
+      this.jumpHoldTimer = this.inGravityZone ? 0.22 : (this.config.DOUBLE_JUMP_HOLD_TIME || 0.18);
 
-      // Energetic double-jump thruster stretch
-      this.triggerSquashAndStretch(0.8, 1.25);
+      // Energetic double-jump thruster stretch and particle burst
+      this.triggerSquashAndStretch(0.75, 1.35);
+      this.spawnSuperJumpVfx();
 
       // Trigger audio & visual feedback
       this.scene.events.emit('PLAYER_DOUBLE_JUMP', {

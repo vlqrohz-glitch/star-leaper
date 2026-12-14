@@ -51,7 +51,9 @@ export class Charger extends Enemy {
         this.endCharge();
         this.reverseDirection();
       } else {
-        this.checkPlatformEdge();
+        if (this.checkPlatformEdge()) {
+          this.endCharge();
+        }
       }
 
       if (this.chargeTimer <= 0) {

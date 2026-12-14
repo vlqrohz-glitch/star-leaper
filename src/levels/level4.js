@@ -56,7 +56,7 @@ export const LEVEL_4_DATA = {
 
   // Checkpoints: Mid-level volcanic ridge
   checkpoints: [
-    { x: 1200, y: 220 }
+    { x: 1160, y: 242 }
   ],
 
   // Secret Areas: High volcanic chimney
@@ -99,7 +99,7 @@ export const LEVEL_4_DATA = {
   enemies: [
     { x: 320, y: 405, type: 'RIFT_HOPPER' },
     { x: 800, y: 255, type: 'DRIFTER_DRONE' },
-    { x: 1200, y: 245, type: 'RIFT_HOPPER' },
+    { x: 1260, y: 245, type: 'RIFT_HOPPER' },
     { x: 1600, y: 315, type: 'DRIFTER_DRONE' },
     { x: 1900, y: 255, type: 'RIFT_HOPPER' }
   ],

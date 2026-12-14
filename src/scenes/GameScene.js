@@ -195,6 +195,22 @@ export class GameScene extends Phaser.Scene {
       }
     });
 
+    if (this.movingPlatforms) {
+      this.physics.add.collider(this.enemies, this.movingPlatforms, (enemy, platform) => {
+        if (enemy.onPlatformCollide) {
+          enemy.onPlatformCollide(platform);
+        }
+      });
+    }
+
+    if (this.fallingPlatforms) {
+      this.physics.add.collider(this.enemies, this.fallingPlatforms, (enemy, platform) => {
+        if (enemy.onPlatformCollide) {
+          enemy.onPlatformCollide(platform);
+        }
+      });
+    }
+
     // Player <-> Collectibles
     this.physics.add.overlap(this.player, this.collectibles, (player, item) => {
       if (!this.uiSystem.isTitleActive() && !this.levelCompletionSystem.isLevelComplete() && !this.isGameOver) {
@@ -630,11 +646,23 @@ export class GameScene extends Phaser.Scene {
     this.startPad = this.add.image(this.levelData.spawn.x, this.levelData.spawn.y + 16, 'start_pad');
     this.goal = new Goal(this, this.levelData.goal.x, this.levelData.goal.y);
 
-    this.goalLabel = this.add.text(this.levelData.goal.x, this.levelData.goal.y - 42, 'WARP GATE', {
+    this.goalLabel = this.add.text(this.levelData.goal.x, this.levelData.goal.y - 44, '★ DESTINATION: WARP GATE ★\n▼ STAGE FINISH ▼', {
       fontFamily: '"Press Start 2P", monospace',
       fontSize: '8px',
-      color: '#00f0ff'
-    }).setOrigin(0.5);
+      color: '#00f0ff',
+      stroke: '#000000',
+      strokeThickness: 3,
+      align: 'center'
+    }).setOrigin(0.5, 1).setDepth(18);
+
+    this.tweens.add({
+      targets: this.goalLabel,
+      y: this.levelData.goal.y - 49,
+      duration: 1100,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut'
+    });
 
     // If boss level, hide and disable goal beacon until boss is defeated
     if (this.levelData.goal && this.levelData.goal.initiallyHidden) {
@@ -1181,6 +1209,10 @@ export class GameScene extends Phaser.Scene {
     }
 
     this.goal.trigger();
+    if (this.goalLabel) {
+      this.goalLabel.setText('★ DESTINATION REACHED! ★');
+      this.goalLabel.setColor('#facc15');
+    }
     this.player.setVelocity(0, 0);
 
     const elapsedMs = Math.max(1000, (this.time ? this.time.now : Date.now()) - (this.levelStartTime || 0));
@@ -1297,6 +1329,10 @@ export class GameScene extends Phaser.Scene {
 
     // Reset Entities
     this.goal.reset();
+    if (this.goalLabel) {
+      this.goalLabel.setText('★ DESTINATION: WARP GATE ★\n▼ STAGE FINISH ▼');
+      this.goalLabel.setColor('#00f0ff');
+    }
     this.collectibles.getChildren().forEach(c => c.reset && c.reset());
     this.enemies.getChildren().forEach(e => e.reset && e.reset());
     this.powerUps.getChildren().forEach(p => p.reset && p.reset());
@@ -1375,6 +1411,10 @@ export class GameScene extends Phaser.Scene {
     this.scoreSystem.reset();
 
     this.goal.reset();
+    if (this.goalLabel) {
+      this.goalLabel.setText('★ DESTINATION: WARP GATE ★\n▼ STAGE FINISH ▼');
+      this.goalLabel.setColor('#00f0ff');
+    }
     this.collectibles.getChildren().forEach(c => c.reset && c.reset());
     this.enemies.getChildren().forEach(e => e.reset && e.reset());
     this.powerUps.getChildren().forEach(p => p.reset && p.reset());
